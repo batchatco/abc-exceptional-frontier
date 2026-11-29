@@ -36,11 +36,11 @@
 \begin{document}
 
 \begin{abstract}
-Let $N_\lambda(X)$ count coprime positive integer triples $a+b=c \le X$ with $\rad(abc) < c^\lambda$. Using only elementary combinatorial, divisor, congruence, and two-dimensional lattice arguments—with zero determinant-method inputs (Bombieri--Pila or Salberger), zero Weyl-sum bounds (Hua's lemma), zero Dirichlet character sums, and zero polynomial-root lattice reductions (Coppersmith's method)—we prove that for every $\eps > 0$ and uniformly for all $0 < \lambda \le 1$,
+Let $N_\lambda(X)$ count coprime positive integer triples $a+b=c \le X$ with $\rad(abc) < c^\lambda$. We give an elementary, end-to-end Lean~4 formalized proof that for every $\eps > 0$ and uniformly for all $0 < \lambda \le 1$,
 \[
-  N_\lambda(X) \le N_1(X) \ll_\eps X^{9/16 + \eps} \qquad (9/16 = 0.5625).
+  N_\lambda(X) \le N_1(X) \ll_\eps X^{9/16 + \eps} \qquad (9/16 = 0.5625),
 \]
-At $\lambda = 1$, this improves R.~Zhang's $7/12$ bound by $1/48$; for fixed $\lambda < 1$, it improves the $3/5$ bound of Bernert, Browning, Lichtman, and Ter\"av\"ainen by $3/80$ while holding uniformly up to $\lambda = 1$. Working directly at prime-multiplicity cutoff $d_0 = 6$ with exact dyadic tail pinning, the proof combines a finite-set Cauchy--Schwarz formulation of prime-saving fourth-moment additive energy (\textsf{L442}) with four elementary disjunctions: geometry of numbers (\textsf{GoN}), self-thinning two-dimensional congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}), and unthinned cofactor-divisor collisions (\textsf{qcoll}). The entire proof is formalized end-to-end in Lean~4 and Mathlib starting from the definitions of $\rad(n)$, coprime $abc$ triples, and $N_\lambda(X)$, with all $8{,}463$ dual leaves of the exact rational proof tree verified inside Lean's kernel (\texttt{decide}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms) as well as by a standalone five-second Python~3 standard-library checker, and exact ablations show that removing any retained ingredient strictly degrades the $9/16$ exponent.
+using only finite-set combinatorics, divisor bounds, congruences, and two-dimensional lattices—with zero determinant-method inputs (Bombieri--Pila or Salberger), zero Weyl-sum bounds (Hua's lemma), zero Dirichlet character sums, and zero polynomial-root lattice reductions (Coppersmith's method). At $\lambda = 1$, this improves R.~Zhang's $7/12$ bound by $1/48$; for fixed $\lambda < 1$, it improves the $3/5$ bound of Bernert, Browning, Lichtman, and Ter\"av\"ainen by $3/80$ while holding uniformly up to $\lambda = 1$. Working directly at prime-multiplicity cutoff $d_0 = 6$ with exact dyadic tail pinning, the proof combines a finite-set Cauchy--Schwarz formulation of prime-saving fourth-moment additive energy (\textsf{L442}) with just three elementary disjunction families: self-thinning two-dimensional congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}) and unthinned cofactor-divisor collisions (\textsf{qcoll}). Starting from the definitions of $\rad(n)$, coprime $abc$ triples, and $N_\lambda(X)$, all analytic lemmas and all $8{,}569$ dual leaves of the exact rational proof tree are verified in Lean~4 and Mathlib (\texttt{decide}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms) as well as by a standalone zero-float Python~3 standard-library checker, which also verifies primal and dual certificates showing that every retained ingredient is strictly needed to reach $9/16$.
 \end{abstract}
 
 \maketitle
@@ -60,7 +60,7 @@ De~Bruijn's radical-counting estimate~\cite{deBruijn1962} (see also~\cite{Lichtm
 \]
 Subsequent 2026 preprints pushed below $3/5$: H.~Li~\cite{HongminLi2026} obtained $59969/100033 \approx 0.59949$ for fixed $\lambda < 1$, C.~Zeng~\cite{Zeng2026} obtained $11680007/20000012 \approx 0.58400$ uniformly for $0 < \lambda \le 1$, and R.~Zhang~\cite{Zhang2026} obtained $7/12 \approx 0.58333$ uniformly for $0 < \lambda \le 1$.
 
-In this paper we give a short, self-contained, purely elementary proof of the exponent $9/16$.
+In this paper we give a short, self-contained, purely elementary—and end-to-end Lean~4 formalized—proof of the uniform exponent $9/16$.
 
 \begin{theorem}[Elementary $9/16$ bound]\label{thm:main}
 For every $\eps > 0$,
@@ -95,7 +95,7 @@ H.~Li (2026)~\cite{HongminLi2026} & Two-letter collision + Farkas (preprint) & $
 C.~Zeng (Nov 2026)~\cite{Zeng2026} & Modulus locking (preprint) & $11680007/20000012$ & $0.58400$ \\
 R.~Zhang (Oct 2026)~\cite{Zhang2026} & Primitive-ratio cut + Farkas (preprint) & $7/12$ & $0.58333$ \\
 \midrule
-\textbf{Theorem~\ref{thm:main} (this paper)} & \textbf{Elementary ($d_0=6$, $4$ disjunctions)} & $\mathbf{9/16}$ & $\mathbf{0.56250}$ \\
+\textbf{Theorem~\ref{thm:main} (this paper)} & \textbf{Elementary, Lean-proved ($d_0=6$, $3$ disj.)} & $\mathbf{9/16}$ & $\mathbf{0.56250}$ \\
 Companion preprint~\cite{Taylor2026TwoTier} & Curve lifting + large-coeff.\ Salberger surfaces & $4224/7637$ & $0.55310$ \\
 \bottomrule
 \end{tabular}
@@ -104,14 +104,13 @@ Companion preprint~\cite{Taylor2026TwoTier} & Curve lifting + large-coeff.\ Salb
 \subsection{Methodological overview and relation to companion work}
 In the companion preprint~\cite{Taylor2026TwoTier}, Theorem~\ref{thm:main} appears as the symmetric Tier~1 endpoint of a two-tier study across imbalanced triples $a \le c^\alpha$, where Tier~2 adjoins Salberger's determinant method on lifted plane curves and large-coefficient diagonal surfaces to reach $4224/7637 \approx 0.55310$. Within~\cite{Taylor2026TwoTier}, however, the Tier~1 model also includes Hua's Weyl-sum lemma, $1$-/$2$-/$3$-block Dirichlet character-sum collisions on $(\Z/Q\Z)^\times$, Coppersmith's bivariate shift-polynomial lattice method, standalone prime collisions, and self-thinned cofactor strips in order to optimize imbalanced regimes $\alpha < 1$.
 
-None of those auxiliary mechanisms is needed for $9/16$. Removing all six leaves a self-contained elementary core at prime-multiplicity cutoff $d_0 = 6$:
+None of those auxiliary mechanisms is needed for $9/16$, nor is a separate three-letter geometry-of-numbers rule needed once degree-one congruence lattices are retained. Removing all redundant rules leaves a minimal elementary core at prime-multiplicity cutoff $d_0 = 6$:
 \begin{enumerate}[label=(\arabic*),itemsep=2pt]
 \item \emph{Finite-set additive energy (\textsf{L442}, Proposition~\ref{prop:l442}):} Both the prime-saving fourth-moment inequality and the asymmetric $(4,4,2)$ bound are proved directly on finite integer sets by two applications of Cauchy--Schwarz, with zero exponential sums or circle integrals.
-\item \emph{Primitive linear lattices (\textsf{GoN}, Proposition~\ref{prop:gon}):} Heath-Brown's determinant bound~\cite[Lemma~3]{HeathBrown1984} for primitive integer solutions to $a' x_a + b' x_b - c' x_c = 0$.
-\item \emph{Self-thinning congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}, Theorems~\ref{thm:stcl} and~\ref{thm:diffcl}):} Chinese Remainder Theorem root bounds combined with Lagrange--Gauss basis reduction for primitive points in sheared two-dimensional parallelograms, applied both to $(X_1, X_2)$ and to power-difference vectors $(x_1^s - x_2^s, y_1^d - y_2^d)$.
+\item \emph{Self-thinning congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}, Theorems~\ref{thm:stcl} and~\ref{thm:diffcl}):} Chinese Remainder Theorem root bounds combined with Lagrange--Gauss basis reduction for primitive points in sheared two-dimensional parallelograms, applied both to $(X_1, X_2)$ (whose $k = 1$ case directly subsumes Heath-Brown's primitive linear-lattice bound \textsf{GoN}; Remark~\ref{rem:gon_subsumed}) and to power-difference vectors $(x_1^s - x_2^s, y_1^d - y_2^d)$.
 \item \emph{Unthinned cofactor-divisor collisions (\textsf{qcoll}, Theorem~\ref{thm:qcoll}):} Grouping triples by $(r_i, j)$ where $i = r_i x^p$, exploiting congruences $k_1 \equiv k_2 \pmod Q$ modulo divisors $Q \mid r_i$ using only one-dimensional progressions and axis-aligned two-dimensional boxes.
 \end{enumerate}
-An $8{,}463$-leaf exact rational dual proof tree with zero Farkas leaves certifies $D \le 9/16$ across all anatomy cells (Section~\ref{sec:reduction}), and exact ablations confirm that dropping any retained ingredient strictly degrades the bound above $9/16$. Because every step reduces to finite-set counting, two-dimensional lattices, and a uniform rational dot-product check at the leaves, we also formalize the entire proof of Theorem~\ref{thm:main} end-to-end in Lean~4 and Mathlib (Section~\ref{subsec:lean}), depending solely on Lean's three standard foundational axioms.
+An $8{,}569$-leaf exact rational dual proof tree with zero Farkas leaves certifies $D \le 9/16$ across all anatomy cells (Section~\ref{sec:reduction}), and independently checked primal and dual ablation certificates confirm that dropping any retained ingredient strictly degrades the bound above $9/16$. Because every step reduces to finite-set counting, two-dimensional lattices, and a uniform rational dot-product check at the leaves, we formalize the entire proof of Theorem~\ref{thm:main} end-to-end in Lean~4 and Mathlib (Section~\ref{subsec:lean}), depending solely on Lean's three standard foundational axioms.
 
 \section{Fixed-cutoff anatomy and combinatorial additive energy}\label{sec:anatomy}
 
@@ -177,7 +176,7 @@ Let $N_{\mathrm{cell}}$ denote the number of triples in a fixed non-empty cell, 
   D - i_V - j_V \le 2\eta + O_{d_0,\eta}\!\left(\frac{1}{\log X}\right) \qquad (\{i,j\} \subset \{a,b,c\}).
 \end{equation}
 
-\subsection{Discrete additive energy, \textsf{L442}, and \textsf{GoN}}
+\subsection{Discrete additive energy and combinatorial \textsf{L442}}
 For any finite set $\mathcal{S} \subset \Z$, define its discrete additive energy
 \begin{equation}\label{eq:energy_def}
   E_+(\mathcal{S}) := \#\bigl\{(m_1,m_2,m_3,m_4) \in \mathcal{S}^4 : m_1 + m_2 = m_3 + m_4\bigr\}
@@ -212,7 +211,7 @@ For~(i), factor each $m \in \mathcal{N}_n$ uniquely as $m = r x^p$ where $x := \
   E_+(\mathcal{N}_n) \le |\mathcal{R}_n| \sum_{r \in \mathcal{R}_n} \sum_{s \in \Z} g_r(s)^2
   = |\mathcal{R}_n| \cdot \#\bigl\{(r,x_1,x_2,m',m'') : r(x_1^p - x_2^p) = m'' - m'\bigr\}.
 \]
-Diagonal quadruples ($x_1 = x_2$) force $m' = m''$ and contribute $|\mathcal{N}_n|^2$. Off-diagonal quadruples ($x_1 \neq x_2$) have $m' \neq m''$ ($< |\mathcal{N}_n|^2$ choices); the nonzero integer $|m'' - m'| \le X$ has $O_\eta(X^\eta)$ divisors $r$, and $|m'' - m'|/r$ has $O_\eta(X^\eta)$ divisors $h := |x_1 - x_2| \ge 1$. Since $t \mapsto (t+h)^p - t^p$ is strictly increasing on $t > 0$ for $p \ge 2$, $(r, h, m'' - m')$ uniquely determines $(x_1, x_2)$. Hence $E_+(\mathcal{N}_n) \ll_{d_0,\eta} X^{3 n_V - \sum_{p \mid i} n_i + 4\eta}$, proving~\eqref{eq:fourier_p} via~\eqref{eq:F_def}.
+Diagonal quadruples ($x_1 = x_2$) force $m' = m''$ and contribute $|\mathcal{N}_n|^2$. Off-diagonal quadruples ($x_1 \neq x_2$) have $m' \neq m''$ ($< |\mathcal{N}_n|^2$ choices); applying the divisor bound with exponent $\eta/2$, the nonzero integer $|m'' - m'| \le X$ has $O_\eta(X^{\eta/2})$ divisors $r$, and $|m'' - m'|/r$ has $O_\eta(X^{\eta/2})$ divisors $h := |x_1 - x_2| \ge 1$. Since $t \mapsto (t+h)^p - t^p$ is strictly increasing on $t > 0$ for $p \ge 2$, $(r, h, m'' - m')$ uniquely determines $(x_1, x_2)$. Hence $E_+(\mathcal{N}_n) \ll_{d_0,\eta} X^{3 n_V - \sum_{p \mid i} n_i + 4\eta}$, proving~\eqref{eq:fourier_p} via~\eqref{eq:F_def}.
 
 For~(ii), fix signs $\epsilon_i, \epsilon_j \in \{\pm 1\}$ so that $a+b=c$ reads $\epsilon_i m_i + \epsilon_j m_j = m_k$, and for $u \in \Z$ set $f(u) := \#\{(m_i,m_j) \in \mathcal{N}_i \times \mathcal{N}_j : \epsilon_i m_i + \epsilon_j m_j = u\}$. Every cell triple contributes to $\sum_{u \in \mathcal{N}_k} f(u)$, so Cauchy--Schwarz over $u \in \mathcal{N}_k$ gives
 \[
@@ -225,31 +224,14 @@ Rewriting $\epsilon_i m_i + \epsilon_j m_j = \epsilon_i m_i' + \epsilon_j m_j'$ 
 Squaring the previous bound gives $N_{\mathrm{cell}}^4 \le |\mathcal{N}_k|^2 E_+(\mathcal{N}_i) E_+(\mathcal{N}_j)$; substituting $|\mathcal{N}_k| \ll_{d_0,\eta} X^{k_V+\eta}$ and~\eqref{eq:E_by_F} yields~\eqref{eq:l442_lin}.
 \end{proof}
 
+\section{Congruence lattices, difference lattices, and cofactor collisions}\label{sec:disjunctions}
+
 For any letter $n \in \{a,b,c\}$ and subset $J \subseteq \{1,\dots,d_0,r\}$, denote its radical mass and log-size by
 \begin{equation}\label{eq:MJ_SJ}
   M_n(J) := \sum_{i \in J \cap \{1,\dots,d_0\}} n_i + \mathbf{1}_{r \in J} n_r, \qquad
   S_n(J) := \sum_{i \in J \cap \{1,\dots,d_0\}} i n_i + \mathbf{1}_{r \in J}(n_r + W_n).
 \end{equation}
-
-\begin{proposition}[Geometry-of-numbers disjunction \textsf{GoN}~\cite{BLT2026}]\label{prop:gon}
-For any subset triple $(I_a,I_b,I_c) \subseteq \{1,\dots,d_0,r\}^3$ with $1 \in I_n$ for each $n \in \{a,b,c\}$, set
-\[
-  M(I) := \sum_{n \in \{a,b,c\}} M_n(I_n), \qquad
-  E(I) := \sum_{n \in \{a,b,c\}} \biggl(\sum_{i \in I_n \cap \{2,\dots,d_0\}} (i-1) n_i + \mathbf{1}_{r \in I_n} W_n\biggr),
-\]
-so that $\sum_{n \in \{a,b,c\}} S_n(I_n) = M(I) + E(I)$. On every non-empty cell of $N^*(X)$, up to $O_{d_0,\eta}(\eta + 1/\log X)$, at least one of
-\begin{equation}\label{eq:gon}
-  D - L + M(I) \le 0 \qquad\text{or}\qquad D - L - E(I) \le -1
-\end{equation}
-holds.
-\end{proposition}
-\begin{proof}
-Factor each $n \in \{a,b,c\}$ as $n = n' x_n$ with $x_n := n_{\mathrm{tail}}^{\mathbf{1}_{r \in I_n}} \prod_{i \in I_n \cap \{1,\dots,d_0\}} u_i(n)^i \le C_{d_0} B_n$, where $B_n := X^{S_n(I_n)}$. Freezing $(a',b',c')$ costs $O_{d_0,\eta}(X^{L - M(I) + 3\eta})$ by Lemma~\ref{lem:fixed_rad}. For fixed coprime $(a',b',c')$, $(x_a,x_b,x_c)$ is a primitive positive integer solution to $a' x_a + b' x_b - c' x_c = 0$ in $[1, C_{d_0} B_a] \times [1, C_{d_0} B_b] \times [1, C_{d_0} B_c]$ with $c' C_{d_0} B_c \ge c > X/2$. By Heath-Brown's primitive lattice lemma~\cite[Lemma~3]{HeathBrown1984}, each fiber contains $O_{d_0}(1 + B_a B_b B_c / X) = O_{d_0}(1 + X^{M(I) + E(I) - 1})$ solutions. Multiplying by $O_{d_0,\eta}(X^{L - M(I) + 3\eta})$ cancels $M(I)$ in the second term and yields~\eqref{eq:gon}.
-\end{proof}
-
-\section{Congruence lattices, difference lattices, and cofactor collisions}\label{sec:disjunctions}
-
-We begin with the two elementary lattice and congruence lemmas underlying all remaining disjunctions.
+We begin with the two elementary lattice and congruence lemmas underlying all three disjunction families.
 
 \begin{lemma}[CRT $k$-th root bound]\label{lem:crt}
 For every integer $k \ge 1$, every modulus $Q \ge 1$, and every $r \in \Z$ with $\gcd(r,Q) = 1$,
@@ -282,6 +264,10 @@ Set $Q := \tau_{\mathrm{tail}}^{\mathbf{1}_{r \in J_\tau}} \prod_{i \in J_\tau \
 
 If $1 - \sigma_\tau \le \eta_0(X)$ (which holds automatically when $\tau \in \{b,c\}$ by~\eqref{eq:bc_large}), applying Lemma~\ref{lem:lg} with $\theta = 0$ (or one-dimensional residue counting if $E_1$ or $E_2$ is empty) bounds $(X_1, X_2)$ per residue class by $O_{d_0}(1 + B_1 B_2 / Q) \ll_{d_0} 1 + X^{(S_1+S_2)/k - S_\tau(J_\tau) + (1-\sigma_\tau) + \eta_0(X)}$. If instead $\sigma_\tau < 1 - \eta_0(X)$, then~\eqref{eq:bc_large} forces $\tau = a$ to be the unique smallest member while $l_1, l_2 \in \{b, c\}$ lie in $(X/4, X]$ and enter $c - b = a < C_{d_0} X^{\sigma_a}$ with opposite signs. Setting $\theta := (\kappa_2/\kappa_1)^{1/k}$ (ordered so $l_2 = c, l_1 = b$), the mean-value bound $c - b = \kappa_1(\theta^k X_2^k - X_1^k) \ge k \kappa_1 X_1^{k-1}(\theta X_2 - X_1)$ confines $(X_1, X_2)$ to $0 < \theta X_2 - X_1 \ll_{d_0} B_1 X^{-(1-\sigma_a)}$ (and confines the active variable to an interval of length $O_{d_0}(B_1 B_2 X^{-(1-\sigma_a)})$ if $E_1$ or $E_2$ is empty). Lemma~\ref{lem:lg} (or progression counting) yields $\ll_{d_0} 1 + B_1 B_2 X^{-(1-\sigma_\tau)} / Q$, establishing~\eqref{eq:stcl_disj}. Because at least two of $(a,b,c)$ exceed $X/4$ on every cell of $N^*(X)$, the disjunction~\eqref{eq:stcl_disj} remains valid under any $S_3$ relabeling of $(a,b,c)$.
 \end{proof}
+
+\begin{remark}[Subsumption of geometry-of-numbers linear lattices]\label{rem:gon_subsumed}
+Taking $\tau = a$, $k = 1$, $E_1 = I_b$, $E_2 = I_c$, and $J_a = \{1,\dots,d_0,r\} \setminus I_a$ (with $1 \in I_n$ for each $n \in \{a,b,c\}$) in Theorem~\ref{thm:stcl}, the identities $M_a(I_a^c) = a_V - M_a(I_a)$ and $S_a(I_a^c) - \sigma_a = -S_a(I_a)$ transform~\eqref{eq:stcl_disj} into $D - L + \sum_n M_n(I_n) \le 0$ or $D - L - \sum_n (S_n(I_n) - M_n(I_n)) \le -1$. Thus Theorem~\ref{thm:stcl} at $k = 1$ directly subsumes the three-letter primitive linear-lattice disjunction (\textsf{GoN}) of~\cite[Proposition~4.1]{BLT2026} (derived via~\cite[Lemma~3]{HeathBrown1984}), eliminating \textsf{GoN} as a separate rule family.
+\end{remark}
 
 \begin{theorem}[Multi-block self-thinning difference lattice \textsf{diffCL}]\label{thm:diffcl}
 Fix $\tau \in \{a,b,c\}$ with $\{l_1,l_2\} = \{a,b,c\}\setminus\{\tau\}$, distinct integers $h, \ell \in \{1,\dots,d_0\}$, a subset $J_\tau \subseteq \{1,\dots,d_0,r\}$, and nonempty subsets $E_1, E_2$ of valid multiples of $h, \ell$ respectively (allowing $r \in E_1$ if $h=1$, and $r \in E_2$ if $\ell=1$). Let $g := \gcd(h,\ell)$, $s := h/g$, $d := \ell/g$, and write $f := (l_1)_V + (l_2)_V - M_{l_1}(E_1) - M_{l_2}(E_2) + M_\tau(J_\tau)$, $S_1 := S_{l_1}(E_1)$, $S_2 := S_{l_2}(E_2)$, and $q := S_\tau(J_\tau)$. On every non-empty cell of $N^*(X)$, up to $O_{d_0,\eta}(\eta + \eta_0(X))$, at least one of the following holds:
@@ -354,7 +340,7 @@ Fix $d_0 = 6$. Over the $3 d_0 + 13 = 31$ nonnegative coordinates
 \[
   x = \bigl(a_1,\dots,a_6,a_r,\; b_1,\dots,b_6,b_r,\; c_1,\dots,c_6,c_r,\; a_V,b_V,c_V,\; A,B,C,\; D,\; W_a,W_b,W_c\bigr) \in \R_{\ge 0}^{31},
 \]
-assemble the $30$ base linear inequalities from~\eqref{eq:cell_vars}--\eqref{eq:pair}, \eqref{eq:fourier_p}, and~\eqref{eq:l442_lin} together with the $S_3$ symmetry-breaking inequalities $a_V \le b_V \le c_V$. Let $\mathcal{F}_{\mathrm{elem}}$ denote the finite collection of $2$-, $3$-way disjunctions given by Proposition~\ref{prop:gon} (\textsf{GoN}) and Theorems~\ref{thm:stcl}--\ref{thm:qcoll} (\textsf{stCL}, \textsf{diffCL}, and \textsf{qcoll}).
+assemble the $30$ base linear inequalities from~\eqref{eq:cell_vars}--\eqref{eq:pair}, \eqref{eq:fourier_p}, and~\eqref{eq:l442_lin} together with the $S_3$ symmetry-breaking inequalities $a_V \le b_V \le c_V$. Let $\mathcal{F}_{\mathrm{elem}}$ denote the finite collection of $2$- and $3$-way disjunctions given by Theorems~\ref{thm:stcl}, \ref{thm:diffcl}, and~\ref{thm:qcoll} (\textsf{stCL}, \textsf{diffCL}, and \textsf{qcoll}).
 
 A \emph{dual/Farkas proof tree} $\mathcal{T}$ for target $U \in \Q$ is a finite rooted tree in which each internal node applies a disjunction $(h_1^T x \le r_1) \lor \dots \lor (h_k^T x \le r_k)$ from $\mathcal{F}_{\mathrm{elem}}$, appending $h_j^T x \le r_j$ to its $j$-th child, and each leaf $\ell$ with accumulated system $H_\ell x \le h_\ell$ supplies a nonnegative rational vector $y_\ell \ge 0$ certifying either $y_\ell^T H_\ell \ge e_D^T$ and $y_\ell^T h_\ell \le U$ (\emph{dual leaf}) or $y_\ell^T H_\ell \ge 0$ and $y_\ell^T h_\ell < 0$ (\emph{Farkas leaf}).
 
@@ -370,37 +356,37 @@ Because $\mathcal{T}$ is finite, $M_{\mathcal{T}} := \max_{\ell \in \mathcal{T}}
 Given $\eps > 0$, choose $\eta > 0$ and $X_0(\mathcal{T},\eps)$ so that $M_{\mathcal{T}}\, \delta_{\mathrm{err}}(X,\eta) < \min(\eps/2,\, \gamma_{\mathcal{T}}/2)$ for all $X \ge X_0$. Descending $\mathcal{T}$ along a branch satisfied up to $+\delta_{\mathrm{err}}$ at each internal node reaches a leaf $\ell$ with $H_\ell x \le h_\ell + \delta_{\mathrm{err}} \mathbf{1}$. Leaf $\ell$ cannot be a Farkas leaf, since $0 \le y_\ell^T H_\ell x \le -\gamma_{\mathcal{T}} + M_{\mathcal{T}} \delta_{\mathrm{err}} < 0$; hence $\ell$ is a dual leaf and $D = e_D^T x \le y_\ell^T H_\ell x \le U + M_{\mathcal{T}} \delta_{\mathrm{err}} < U + \eps/2$. Summing $X^{U+\eps/2}$ over the $O((\log X)^{24}) \ll_\eps X^{\eps/2}$ anatomy cells bounds $N^*(X) \ll_{\mathcal{T},\eps} X^{U+\eps}$, and Lemma~\ref{lem:dyadic} yields $N_1(X) \ll_{\mathcal{T},\eps} X^{U+\eps}$.
 \end{proof}
 
-\subsection{Zero-float verification and strict irredundancy}
-Theorem~\ref{thm:main} is certified at $U = 9/16$ by the archived proof tree in \path{certificates/elem_9_16_pruned.json} ($3.4$\,MiB). Running the standalone Python~3 standard-library verifier (\path{src/verify_9_16.py}, importing zero solver code and using only \path{fractions.Fraction} and \path{math.isqrt}),
+\subsection{Zero-float verification and certified irredundancy}
+Theorem~\ref{thm:main} is certified at $U = 9/16$ by the archived proof tree in \path{certificates/elem_9_16_pruned.json} ($3.5$\,MiB), accompanied by the ablation certificate suite \path{certificates/elem_9_16_ablations.json}. Running the standalone Python~3 standard-library verifier (\path{src/verify_9_16.py}, importing zero solver code and using only \path{fractions.Fraction} and \path{math.isqrt}),
 \[
   \texttt{python3 elementary\_9\_16/src/verify\_9\_16.py --self-test},
 \]
-reconstructs all $30$ base rows and all $4$ disjunction families from scratch, rejects all pruned or determinant-method split types, verifies all $7{,}349$ internal branch nodes (\textsf{stCL}: $4{,}847$; \textsf{GoN}: $1{,}389$; \textsf{diffCL}: $627$; \textsf{qcoll}: $486$, comprising $277$ variant~\texttt{ap} and $209$ variant~\texttt{ac}) and all $8{,}463$ dual leaves ($0$ Farkas leaves, max depth $59$, exact maximum leaf RHS $9/16$, maximum dual $\ell^1$ norm $M_{\mathcal{T}} = 815/159 \approx 5.1258$), checks the SHA-256 manifest, and passes $7$ positive controls plus $33/33$ adversarial corruption tests in $5.0$\,s wall time ($53$\,MiB peak RAM). Complementarily, \path{src/audit_9_16_lemmas.py} empirically checks Proposition~\ref{prop:l442} ($375$ finite-set Cauchy--Schwarz instances), Lemmas~\ref{lem:crt}--\ref{lem:lg} ($4{,}712$ CRT and $472$ primitive lattice cases), Theorems~\ref{thm:stcl}--\ref{thm:diffcl} ($6{,}537$ fiber checks), and Theorem~\ref{thm:qcoll} ($3{,}316$ coprime $abc$ collision pairs).
+reconstructs all $30$ base rows and all $3$ disjunction families from scratch, rejects \textsf{GoN} as well as all pruned or determinant-method split types, verifies all $7{,}433$ internal branch nodes (\textsf{stCL}: $6{,}298$; \textsf{diffCL}: $631$; \textsf{qcoll}: $504$, comprising $291$ variant~\texttt{ap} and $213$ variant~\texttt{ac}) and all $8{,}569$ dual leaves ($0$ Farkas leaves, max depth $61$, exact maximum leaf RHS $9/16$, maximum dual $\ell^1$ norm $M_{\mathcal{T}} = 827/159 \approx 5.2013$), verifies both SHA-256 manifest entries, independently verifies all $5$ ablation rows in Table~\ref{tab:ablation} ($16{,}013$ ablation dual leaves plus $7{,}414$ exhaustive ablation primal disjunction checks), and passes $7$ positive controls plus $38/38$ adversarial corruption tests (including tampered ablation bounds and witnesses). Complementarily, \path{src/audit_9_16_lemmas.py} empirically checks Proposition~\ref{prop:l442} ($375$ finite-set Cauchy--Schwarz instances), Lemmas~\ref{lem:crt}--\ref{lem:lg} ($4{,}712$ CRT and $472$ primitive lattice cases), Theorems~\ref{thm:stcl} and~\ref{thm:diffcl} ($6{,}537$ fiber checks), and Theorem~\ref{thm:qcoll} ($3{,}316$ coprime $abc$ collision pairs).
 
-Table~\ref{tab:ablation} records exact branch-and-bound ablations on the pruned $d_0=6$ system: removing any retained family or lowering the cutoff to $d_0 = 5$ strictly increases the relaxation optimum above $9/16$.
+Table~\ref{tab:ablation} records the certified irredundancy ablations generated by \path{src/generate_9_16_pruned.py} and verified by \path{src/verify_9_16.py}: four rows supply both an exact dual proof tree and a matching rational primal witness (certifying the exact optimum), while dropping \textsf{stCL} supplies the zero-tail symmetric primal witness $(a_1,a_5)=(b_1,b_5)=(c_1,c_5)=(1/6,1/6)$ checked exhaustively against all remaining base rows and all \textsf{diffCL} and \textsf{qcoll} disjunctions (certifying $\sup D \ge 7/12$). Thus removing any retained ingredient or lowering $d_0 = 6 \to 5$ strictly degrades the bound above $9/16$.
 
 \begin{table}[ht]
 \centering
-\caption{Exact irredundancy ablations of the pruned $d_0 = 6$ elementary model.}
+\caption{Certified irredundancy ablations of the $3$-disjunction $d_0 = 6$ elementary model.}
 \label{tab:ablation}
 \footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}llrr@{}}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llrrl@{}}
 \toprule
-Model configuration & Exact optimum & Decimal & Loss vs.\ $9/16$ \\
+Model configuration & Certified bound & Decimal & Loss vs.\ $9/16$ & Verified certificate \\
 \midrule
-\textbf{Full pruned elementary core ($d_0 = 6$)} & $\mathbf{9/16}$ & $\mathbf{0.562500}$ & $0$ \\
-Drop \textsf{diffCL} (Theorem~\ref{thm:diffcl}) & $31/55$ & $0.563636$ & $+1/880$ \\
-Drop \textsf{qcoll} (Theorem~\ref{thm:qcoll}) & $56/99$ & $0.565657$ & $+5/1584$ \\
-Drop \textsf{L442} (Proposition~\ref{prop:l442}) & $4/7$ & $0.571429$ & $+1/112$ \\
-Lower cutoff $d_0 = 6 \to d_0 = 5$ & $4/7$ & $0.571429$ & $+1/112$ \\
-Drop \textsf{stCL} (Theorem~\ref{thm:stcl}) & $27/47$ & $0.574468$ & $+9/752$ \\
+\textbf{Full $3$-disj.\ core ($d_0 = 6$)} & $\mathbf{= 9/16}$ & $\mathbf{0.562500}$ & $0$ & Dual ($8{,}569$ leaves) + primal \\
+Drop \textsf{diffCL} (Theorem~\ref{thm:diffcl}) & $= 31/55$ & $0.563636$ & $+1/880$ & Dual ($5{,}226$ leaves) + primal \\
+Drop \textsf{qcoll} (Theorem~\ref{thm:qcoll}) & $= 4/7$ & $0.571429$ & $+1/112$ & Dual ($2{,}168$ leaves) + primal \\
+Lower cutoff $d_0 = 6 \to d_0 = 5$ & $= 4/7$ & $0.571429$ & $+1/112$ & Dual ($2{,}809$ leaves) + primal \\
+Drop \textsf{stCL} (Theorem~\ref{thm:stcl}) & $\ge 7/12$ & $\ge 0.583333$ & $\ge +1/48$ & Zero-tail primal witness \\
+Drop \textsf{L442} (Proposition~\ref{prop:l442}) & $= 3/5$ & $0.600000$ & $+3/80$ & Dual ($5{,}810$ leaves) + primal \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Relaxation sharpness and end-to-end Lean~4 formalization}\label{subsec:lean}
-Exact sharpness of $9/16$ in our $S_3$-symmetric elementary relaxation is certified by two zero-tail primal witnesses verified directly by \path{src/verify_9_16.py}:
+Exact sharpness of $9/16$ for our $S_3$-symmetric system of inequalities is certified by two zero-tail primal witnesses verified directly by \path{src/verify_9_16.py}:
 \begin{align*}
   (a_1, a_5) &= \Bigl(\frac{1}{16}, \frac{3}{16}\Bigr), &
   (b_2, b_3) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr), &
@@ -409,21 +395,21 @@ Exact sharpness of $9/16$ in our $S_3$-symmetric elementary relaxation is certif
   (b_1, b_4) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr), &
   (c_1, c_4) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr),
 \end{align*}
-both having $a_V = 1/4$, $b_V = c_V = 3/8$, $A = B = C = 3/16$, $\sigma_a = 1$, $\sigma_b = \sigma_c = 15/16$, and $D = 9/16$. In the $S_3$-symmetric relaxation, $(\sigma_a,\sigma_b,\sigma_c) = (1, 15/16, 15/16)$ certifies exact sharpness of the inequality system itself rather than an asymptotic family of integer solutions to $a+b=c$ (since $X^1 > X^{15/16} + X^{15/16}$ for large $X$). Even when the archimedean dyadic shell $\sigma_b = \sigma_c = 1$ is imposed under $S_2$ symmetry $b_V \le c_V$, however, the elementary optimum remains $9/16$, attained by the archimedean-compatible witness $(a_1,a_4)=(c_1,c_4)=(3/16,3/16)$, $(b_1,b_5)=(1/16,3/16)$, $c_r = 0$, $W_c = 1/16$ ($\sigma_a = 15/16$, $\sigma_b = \sigma_c = 1$), showing precisely why determinant-method inputs are required in~\cite{Taylor2026TwoTier} to push below $9/16$.
+both having $a_V = 1/4$, $b_V = c_V = 3/8$, $A = B = C = 3/16$, $\sigma_a = 1$, $\sigma_b = \sigma_c = 15/16$, and $D = 9/16$. In the $S_3$-symmetric relaxation, $(\sigma_a,\sigma_b,\sigma_c) = (1, 15/16, 15/16)$ proves sharpness of the relaxation itself rather than exhibiting an asymptotic family of integer solutions to $a+b=c$ (since $X^1 > X^{15/16} + X^{15/16}$ for large $X$). Imposing the archimedean dyadic shell $\sigma_b = \sigma_c = 1$ under $S_2$ symmetry $b_V \le c_V$ leaves the optimum unchanged at $9/16$, attained by the witness $(a_1,a_4)=(c_1,c_4)=(3/16,3/16)$, $(b_1,b_5)=(1/16,3/16)$, $c_r = 0$, $W_c = 1/16$ ($\sigma_a = 15/16$, $\sigma_b = \sigma_c = 1$; also verified by \path{src/verify_9_16.py}). Together, these witnesses establish that $9/16$ is sharp for this system of inequalities; whether an additional elementary inequality can improve $9/16$ remains open, whereas adjoining determinant-method curve and surface bounds lowers the exponent in~\cite{Taylor2026TwoTier}.
 
 Finally, Theorem~\ref{thm:main} is formally proved end-to-end in Lean~4 (\texttt{v4.35.0}) and Mathlib in \path{elementary_9_16/lean/}:
 \begin{itemize}[leftmargin=1.8em,itemsep=2pt]
 \item \emph{Definitions and subpolynomial bounds} (\path{AbcElem916.Basic}): Defines $\rad(n) := \prod_{p \mid n} p$ via \path{n.primeFactors}, coprime $abc$ triples (\path{IsAbcTriple}), $N_\lambda(X)$ (\path{N_lam}), $N_1(X)$ (\path{N_one}), and $N^*(Y)$ (\path{N_star}), and proves Lemma~\ref{lem:dyadic} (\path{bound_N_one_of_bound_N_star}), Lemma~\ref{lem:fixed_rad} (\path{card_fixed_rad_le_rpow}), $k^{\omega(Q)} \ll_\eta Q^\eta$, and $\tau(n) \ll_\eta n^\eta$.
 \item \emph{Combinatorial additive energy and $2\mathrm{D}$ lattices} (\path{AdditiveEnergy}, \path{Lattice2D}): Formalizes Proposition~\ref{prop:l442} (\path{prime_saving_addEnergy} and \path{card_abc_pow_four_le}), Lemma~\ref{lem:crt} (\path{card_coprime_pow_congr_le}), and Lagrange--Gauss basis reduction in sheared parallelograms for Lemma~\ref{lem:lg} (\path{sheared_lattice_dichotomy} and \path{card_prim_sheared_lattice_le}).
-\item \emph{Anatomy and disjunction soundness} (\path{Anatomy}, \path{SplitLattice}, \path{Disjunctions}): Proves exact $d_0=6$ cell decomposition and base-row soundness (\path{baseRows60_sound}) together with all four disjunction families (\path{gon_sound}, \path{cl_sound}, \path{diffcl_sound}, \path{qcoll_sound}, and \path{splitBranches60_sound}).
-\item \emph{Kernel-verified proof tree and main theorem} (\path{CertSoundness}, \path{Tree.Root}, \path{MainTheorem}): Proves pure kernel verification (\texttt{decide}, zero \path{native_decide}) of all $8{,}463$ dual leaves across $60$ subtree modules (\path{Tree.rootTree_valid}), yielding the unconditional theorems \path{abc_N_one_bound_9_16} and \path{abc_exceptional_set_9_16} in namespace \texttt{AbcElem916}. Executing \path{AxiomAudit.lean} via \texttt{lake env lean} verifies through \path{Lean.collectAxioms} that all $29$ headline declarations depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
+\item \emph{Anatomy and disjunction soundness} (\path{Anatomy}, \path{SplitLattice}, \path{Disjunctions}): Proves exact $d_0=6$ cell decomposition and base-row soundness (\path{baseRows60_sound}) together with all three disjunction families (\path{cl_sound}, \path{diffcl_sound}, \path{qcoll_sound}, and \path{splitBranches60_sound}).
+\item \emph{Kernel-verified proof tree and main theorem} (\path{CertSoundness}, \path{Tree.Root}, \path{MainTheorem}): Proves pure kernel verification (\texttt{decide}, zero \path{native_decide}) of all $8{,}569$ dual leaves across $63$ subtree modules (\path{Tree.rootTree_valid}), yielding the unconditional theorems \path{abc_N_one_bound_9_16} and \path{abc_exceptional_set_9_16} in namespace \texttt{AbcElem916}. Executing \path{AxiomAudit.lean} via \texttt{lake env lean} verifies through \path{Lean.collectAxioms} that all $28$ headline declarations depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
 \end{itemize}
 
 \section*{AI-assistance disclosure}
 Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore disjunction families, run rule-set ablations, implement the solver and standalone verifier, formalize the end-to-end proof in Lean~4, audit proof steps, and draft and edit the manuscript. Every quantitative claim is machine-checked both by the end-to-end Lean~4 proof (\path{elementary_9_16/lean/AxiomAudit.lean}) and by the standalone zero-float Python~3 verifier (\path{elementary_9_16/src/verify_9_16.py}), all external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
 
 \section*{Data and code availability}
-The Lean~4 formalization and axiom audit (\path{elementary_9_16/lean/}), the certificate \path{elem_9_16_pruned.json}, its SHA-256 manifest, the certificate generator, the standalone standard-library verifier, and the empirical integer lemma audit are archived in \path{elementary_9_16/} at \url{https://github.com/batchatco/abc-exceptional-frontier}.
+The Lean~4 formalization and axiom audit (\path{elementary_9_16/lean/}), the certificates \path{elem_9_16_pruned.json} and \path{elem_9_16_ablations.json}, their SHA-256 manifest, the certificate generator, the standalone standard-library verifier, and the empirical integer lemma audit are archived in \path{elementary_9_16/} at \url{https://github.com/batchatco/abc-exceptional-frontier}.
 
 \bibliographystyle{amsplain}
 \bibliography{main}

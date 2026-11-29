@@ -21,7 +21,7 @@ private def allowedAxioms : List Name :=
   [`propext, `Classical.choice, `Quot.sound]
 
 private def auditedDecls : List Name :=
-  [ -- Module 1: CertSpec & Kernel-Verified 8,463-Leaf Proof Tree
+  [ -- Module 1: CertSpec & Kernel-Verified 8,569-Leaf Proof Tree
     `AbcElem916.checkCertNode_branch2,
     `AbcElem916.checkCertNode_branch3,
     `AbcElem916.Tree.rootTree_valid,
@@ -45,8 +45,7 @@ private def auditedDecls : List Name :=
     `AbcElem916.anatomy_mul_eq,
     `AbcElem916.N_star_eq_sum_cellTriples,
     `AbcElem916.baseRows60_sound,
-    -- Module 6: Disjunctions (GoN, stCL, diffCL, qcoll)
-    `AbcElem916.gon_sound,
+    -- Module 6: Disjunctions (stCL, diffCL, qcoll)
     `AbcElem916.cl_sound,
     `AbcElem916.diffcl_sound,
     `AbcElem916.qcoll_sound,

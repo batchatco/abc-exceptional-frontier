@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Export certificates/elem_9_16_pruned.json to sharded Lean 4 kernel-checked subtree modules.
 
-Decomposes the 8,463-leaf certificate into subtrees of `<= MAX_SUBTREE_LEAVES` leaves so each
-generated Lean module `AbcElem916/Tree/PartXX.lean` imports ONLY `AbcElem916.CertSpec` (zero
+Decomposes the GoN-free 3-disjunction certificate into subtrees of `<= MAX_SUBTREE_LEAVES` leaves so
+each generated Lean module `AbcElem916/Tree/PartXX.lean` imports ONLY `AbcElem916.CertSpec` (zero
 Mathlib imports!) and proves its validity via pure kernel reduction (`by decide`, zero
 `native_decide`). `AbcElem916/Tree/Root.lean` then composes the subtree theorems structurally
 via `checkCertNode_branch2` / `checkCertNode_branch3` without re-evaluating the subtrees.
@@ -37,9 +37,6 @@ def format_nat_list(xs: List[int]) -> str:
 
 def format_split(sp: Dict[str, Any]) -> str:
     kind = sp["type"]
-    if kind == "gon":
-        ma, mb, mc = sp["masks"]
-        return f".gon {ma} {mb} {mc}"
     if kind == "cl":
         return (
             f".cl {sp['target']} {sp['k']} "
@@ -204,7 +201,8 @@ end AbcElem916.Tree
 """
         (TREE_DIR / f"{mod_name}.lean").write_text(content)
 
-    print(f"Partitioned {count_leaves(root)} leaves into {len(parts)} parts (max <= {MAX_SUBTREE_LEAVES} leaves).")
+    total_leaves = count_leaves(root)
+    print(f"Partitioned {total_leaves} leaves into {len(parts)} parts (max <= {MAX_SUBTREE_LEAVES} leaves).")
 
     imports = "\n".join(f"public import AbcElem916.Tree.Part{i:02d}" for i in range(len(parts)))
     root_content = f"""module
@@ -219,11 +217,11 @@ set_option maxHeartbeats 8000000
 
 namespace AbcElem916.Tree
 
-/-- Complete 8,463-leaf exact rational dual certificate tree assembled from `{len(parts)}` kernel-verified parts. -/
+/-- Complete {total_leaves:,}-leaf exact rational dual certificate tree assembled from `{len(parts)}` kernel-verified parts. -/
 def rootTree : CertNode :=
   {root_expr}
 
-/-- Exact kernel-verified proof that all 8,463 leaves of `rootTree` certify `D ≤ 9/16` with `ℓ¹ ≤ 6`. -/
+/-- Exact kernel-verified proof that all {total_leaves:,} leaves of `rootTree` certify `D ≤ 9/16` with `ℓ¹ ≤ 6`. -/
 theorem rootTree_valid : checkCertNode baseRows60 rootTree = true :=
   {root_proof}
 

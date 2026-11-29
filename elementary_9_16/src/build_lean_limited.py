@@ -16,9 +16,6 @@ LEAN_DIR = Path(__file__).resolve().parent.parent / "lean"
 
 
 def resolve_lake_bin() -> str:
-    local_tc = Path("/home/bat/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lake")
-    if local_tc.exists():
-        return str(local_tc)
     found = shutil.which("lake")
     if found:
         return found
@@ -30,9 +27,9 @@ LAKE_BIN = resolve_lake_bin()
 
 
 def run_batch(targets: list[str], keep_going: bool = False) -> int:
-    cmd = [LAKE_BIN, f"--dir={LEAN_DIR}", "build", *targets]
+    cmd = [LAKE_BIN, "build", *targets]
     print(f"[build] {' '.join(targets)}", flush=True)
-    res = subprocess.run(cmd)
+    res = subprocess.run(cmd, cwd=LEAN_DIR)
     if res.returncode != 0 and not keep_going:
         sys.exit(res.returncode)
     return res.returncode

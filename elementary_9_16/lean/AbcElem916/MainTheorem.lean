@@ -11,7 +11,7 @@ public import AbcElem916.Tree.Root
 # End-to-End Unconditional `9/16 + ε` Theorem for `abc` Exceptional Sets (`AbcElem916.MainTheorem`)
 
 Combines:
-1. `AbcElem916.Tree.rootTree_valid`: kernel-checked validity of all 8,463 dual leaves and 7,349
+1. `AbcElem916.Tree.rootTree_valid`: kernel-checked validity of all 8,569 dual leaves and 7,433
    internal disjunction nodes of `elem_9_16_pruned.json` (`checkCertNode baseRows60 rootTree = true`);
 2. `baseRows60_sound` (`AbcElem916.Anatomy`) and `splitBranches60_sound` (`AbcElem916.Disjunctions`);
 3. `checkCertNode_sound` (`AbcElem916.CertSoundness`), bounding every non-empty anatomy cell by

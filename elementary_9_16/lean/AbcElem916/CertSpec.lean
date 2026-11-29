@@ -4,7 +4,7 @@ module
 # Exact Integer-Scaled Certificate Specification (`AbcElem916.CertSpec`)
 
 Pure functional Lean 4 kernel checker (with **zero Mathlib imports**, **zero `Array`s**, and
-**zero `Id.run` monads**) for the 8,463-leaf exact rational dual proof tree `elem_9_16_pruned.json`
+**zero `Id.run` monads**) for the 8,569-leaf exact rational dual proof tree `elem_9_16_pruned.json`
 certifying the elementary `9/16` bound at cutoff `d₀ = 6`.
 
 Every data structure (`List Int`, `Nat`, `Int`, `Bool`) uses pure inductive types and structural
@@ -130,9 +130,8 @@ def checkQMaskDisjoint (qMask p : Nat) : Bool :=
     ([1, 2, 3, 4, 5, 6].all fun h =>
       if h % p == 0 then !testBitNat qMask (h - 1) else true)
 
-/-- The four elementary disjunction families retained in the standalone `9/16` proof. -/
+/-- The three elementary disjunction families retained in the standalone `9/16` proof. -/
 inductive SplitSpec where
-  | gon (ma mb mc : Nat)
   | cl (tau k : Nat) (e1 e2 : List Nat) (jMask : Nat)
   | diffcl (tau h ell : Nat) (e1 e2 : List Nat) (jMask : Nat)
   | qcoll (isAc : Bool) (i j k p qMask m : Nat) (ek : List Nat)
@@ -149,23 +148,6 @@ def otherLetters (tau : Nat) : Option (Nat × Nat) :=
 /-- Reconstruct the exact `60`-scaled child inequalities of a valid `SplitSpec`. -/
 def splitBranches60 (sp : SplitSpec) : Option (List LinRow) :=
   match sp with
-  | .gon ma mb mc =>
-    let masks := [ma, mb, mc]
-    if !(masks.all fun m => 1 ≤ m && m ≤ 127 && m % 2 == 1) then none
-    else
-      let init := addTerms zeroVec [(dIdx, 60), (vIdx 0, -60), (vIdx 1, -60), (vIdx 2, -60)]
-      let t0 := [(0, ma), (1, mb), (2, mc)].foldl (fun acc (l, mask) =>
-        let acc := [1, 2, 3, 4, 5, 6].foldl (fun v h =>
-          if testBitNat mask (h - 1) then addTerm v (blockIdx l h) 60 else v) acc
-        if testBitNat mask 6 then addTerm acc (remIdx l) 60 else acc) init
-      let t1 := [(0, ma), (1, mb), (2, mc)].foldl (fun acc (l, mask) =>
-        let acc := [2, 3, 4, 5, 6].foldl (fun v h =>
-          if testBitNat mask (h - 1) then
-            addTerm v (blockIdx l h) (-60 * ((h - 1 : Nat) : Int))
-          else v) acc
-        if testBitNat mask 6 then addTerm acc (wIdx l) (-60) else acc) init
-      some [(t0, 0), (t1, -60)]
-
   | .cl tau k e1 e2 jMask =>
     match otherLetters tau with
     | none => none

@@ -9,8 +9,8 @@ public import AbcElem916.Anatomy
 /-!
 # Shared Row Evaluators, Dyadic Scale Bounds & Lattice/CRT Bridges (`AbcElem916.DisjunctionHelpers`)
 
-Provides the clean algebraic and arithmetic infrastructure shared across all four elementary
-disjunction families (`GoN`, `stCL`, `diffCL`, `qcoll`) in `AbcElem916.Disjunctions`:
+Provides the clean algebraic and arithmetic infrastructure shared across all three elementary
+disjunction families (`stCL`, `diffCL`, `qcoll`) in `AbcElem916.Disjunctions`:
 1. `permSlots` & `cell_abc_structure`: uniform slot roles `(la, lb, lc)` on `cellTriples Y c`.
 2. `cellSigma`, `cellMaskRad`, `cellMaskSize`, `cellMultRad`, `cellMultBase`, `cellMultSize` and
    their exact `evalCoeffs` identities and two-sided dyadic integer bounds.

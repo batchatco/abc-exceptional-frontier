@@ -14,8 +14,8 @@ public import AbcElem916.SplitLattice
 Completes Section 3 of the paper by proving:
 1. `qcoll_sound`: Theorem 3.5 (`SplitSpec.qcoll`), covering both Variant `ap` (`isAc = false`,
    Method A') and Variant `ac` (`isAc = true`, dyadic `gcd(y₁, y₂)` Method A + Method C geometric mean);
-2. `splitBranches60_sound`: Master soundness theorem dispatching all four elementary disjunction
-   families (`.gon`, `.cl`, `.diffcl`, `.qcoll`) uniformly on every non-empty cell of `dyadicShell Y`.
+2. `splitBranches60_sound`: Master soundness theorem dispatching all three elementary disjunction
+   families (`.cl`, `.diffcl`, `.qcoll`) uniformly on every non-empty cell of `dyadicShell Y`.
 -/
 
 @[expose] public section
@@ -1693,7 +1693,7 @@ theorem qcoll_sound {Y : ℕ} {c : CellIdx} {η' C_rad C_crt C_div1 C_log : ℝ}
 
 /-! ## 3. Master Disjunction Soundness (`splitBranches60_sound`) -/
 
-/-- Master soundness theorem for all four elementary disjunction families in `splitBranches60`. -/
+/-- Master soundness theorem for all three elementary disjunction families in `splitBranches60`. -/
 theorem splitBranches60_sound {η : ℝ} (hη : 0 < η) :
     ∃ K_split : ℝ, 1 ≤ K_split ∧ ∀ (Y : ℕ), 1 ≤ Y → ∀ c ∈ cellGrid Y,
       (cellTriples Y c).Nonempty →
@@ -1721,16 +1721,15 @@ theorem splitBranches60_sound {η : ℝ} (hη : 0 < η) :
   have hC_div1_pos : 0 < C_div1 := zero_lt_one.trans_le hC_div1_1
   have hC_div6_pos : 0 < C_div6 := zero_lt_one.trans_le hC_div6_1
   have hC_log_pos : 0 < C_log := zero_lt_one.trans_le hC_log1
-  let K_gon : ℝ := ((2 ^ 96 : ℝ) * C_rad ^ 3) ^ 60
   let K_cl : ℝ := ((2 ^ 100 : ℝ) * C_rad ^ 3 * C_crt) ^ 60
   let K_dc : ℝ := ((2 ^ 200 : ℝ) * C_rad ^ 3 * C_crt * C_div6) ^ 60
   let K_qc : ℝ := ((2 ^ 180 : ℝ) * C_rad ^ 10 * C_crt * C_div1 ^ 4 * C_log ^ 2) ^ 60
-  let K_split : ℝ := max (max K_gon K_cl) (max K_dc K_qc)
-  have hK_gon1 : 1 ≤ K_gon := by
-    dsimp [K_gon]
-    exact one_le_pow₀ (one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ hC_rad1))
-  have hK_split1 : 1 ≤ K_split :=
-    hK_gon1.trans ((le_max_left _ _).trans (le_max_left _ _))
+  let K_split : ℝ := max K_cl (max K_dc K_qc)
+  have hK_cl1 : 1 ≤ K_cl := by
+    dsimp [K_cl]
+    exact one_le_pow₀ (one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ hC_rad1)) hC_crt1)
+  have hK_split1 : 1 ≤ K_split := hK_cl1.trans (le_max_left _ _)
   refine ⟨K_split, hK_split1, fun Y hY c hc hne sp brs hsp => ?_⟩
   have hY1 : (1 : ℝ) ≤ (Y : ℝ) := by exact_mod_cast hY
   have hY_pos : (0 : ℝ) < (Y : ℝ) := by positivity
@@ -1754,16 +1753,10 @@ theorem splitBranches60_sound {η : ℝ} (hη : 0 < η) :
     have h1 := hlog₀_bd Y hY; simp only [pow_one] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (le_max_right 1 _) (by positivity))
   cases sp with
-  | gon ma mb mc =>
-    obtain ⟨b, hb_in, hb_h⟩ := gon_sound hY hc hne hη' hC_rad1 hrad_bd hsp
-    have hle_E : K_gon * (Y : ℝ) ^ (180 * η') ≤ K_split * (Y : ℝ) ^ (1200 * η) :=
-      mul_le_mul ((le_max_left _ _).trans (le_max_left _ _))
-        (Real.rpow_le_rpow_of_exponent_le hY1 (by dsimp [η']; linarith)) (by positivity) (by positivity)
-    exact ⟨b, hb_in, hb_h.mono_E hle_E hY⟩
   | cl tau k e1 e2 jMask =>
     obtain ⟨b, hb_in, hb_h⟩ := cl_sound hY hc hne hη' hC_rad1 hC_crt1 hrad_bd hcrt_bd hsp
     have hle_E : K_cl * (Y : ℝ) ^ (240 * η') ≤ K_split * (Y : ℝ) ^ (1200 * η) :=
-      mul_le_mul ((le_max_right _ _).trans (le_max_left _ _))
+      mul_le_mul (le_max_left _ _)
         (Real.rpow_le_rpow_of_exponent_le hY1 (by dsimp [η']; linarith)) (by positivity) (by positivity)
     exact ⟨b, hb_in, hb_h.mono_E hle_E hY⟩
   | diffcl tau h ell e1 e2 jMask =>

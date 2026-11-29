@@ -23,7 +23,7 @@ jobs:
       - name: Run empirical exact-integer lemma audits
         run: python3 src/audit_cl_and_lq_lemmas.py
 
-      - name: Verify standalone pruned 9/16 certificate and self-tests (zero floats, stdlib only)
+      - name: Verify standalone 3-disjunction 9/16 certificate, ablations, and self-tests
         run: python3 elementary_9_16/src/verify_9_16.py --self-test
 
       - name: Run standalone 9/16 combinatorial and lattice lemma audits
@@ -48,7 +48,7 @@ jobs:
         working-directory: elementary_9_16/lean
         run: lake exe cache get
 
-      - name: Build AbcElem916 (all analytic modules + 60-shard 8,463-leaf tree)
+      - name: Build AbcElem916 (all analytic modules + sharded 8,569-leaf tree)
         run: python3 -B -u elementary_9_16/src/build_lean_limited.py
 
       - name: Run machine-enforced AxiomAudit

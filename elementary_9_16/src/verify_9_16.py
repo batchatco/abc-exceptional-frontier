@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""Independent zero-float rational verifier for the standalone elementary 9/16 certificate.
+"""Independent zero-float rational verifier for the standalone elementary 9/16 certificate
+and its 5-row irredundancy ablation suite.
 
 Uses ONLY the Python 3 standard library (argparse, copy, fractions, hashlib,
 itertools, json, math, pathlib, sys, typing). Imports ZERO solver, simplex, or
 model-generation code, and performs ZERO floating-point arithmetic anywhere in
 the verification path.
 
-Strictly enforces the pruned 4-disjunction elementary model (`abc-elementary-9-16-v1`):
+Strictly enforces the minimal 3-disjunction elementary model (`abc-elementary-9-16-v1`):
   - Base rows: anatomy + radical budget + pair bounds + discrete additive energy (`L442`) + S3 symmetry
-  - Retained disjunctions ONLY: `gon`, `cl` (`stCL`), `diffcl` (`diffCL`), and `qcoll`
-  - Strictly forbids `hua`, `modcoll`, `modcoll3`, `cop_elem`, `coll_p`, `st_qcoll`, `cbp1`, and `salb_f`.
+  - Retained disjunctions ONLY: `cl` (`stCL`), `diffcl` (`diffCL`), and `qcoll`
+  - Strictly forbids `gon` (redundant with k=1 `stCL`), `hua`, `modcoll`, `modcoll3`,
+    `cop_elem`, `coll_p`, `st_qcoll`, `cbp1`, and `salb_f`.
+  - Independently verifies all 5 ablation certificates in `elem_9_16_ablations.json`
+    (exact dual trees + primal witnesses for `drop_diffcl`, `drop_qcoll`, `cutoff_d0_5`,
+    and `drop_l442`; exact primal lower-bound witnesses for `drop_stcl`) and checks exact
+    consistency with `results/summary_9_16_pruned.json`.
 """
 
 from __future__ import annotations
@@ -18,7 +24,7 @@ import argparse
 import copy
 from fractions import Fraction as Q
 import hashlib
-from itertools import combinations, product
+from itertools import combinations
 import json
 import math
 from pathlib import Path
@@ -28,7 +34,9 @@ from typing import Any, Dict, List, Sequence, Tuple
 
 LETTERS = ("a", "b", "c")
 SCHEMA_NAME = "abc-elementary-9-16-v1"
+ABL_SCHEMA_NAME = "abc-elementary-9-16-ablations-v1"
 EXPECTED_CERT_FILE = "elem_9_16_pruned.json"
+EXPECTED_ABL_FILE = "elem_9_16_ablations.json"
 EXPECTED_BOUND = Q(9, 16)
 
 REQUIRED_TRUE_FLAGS = (
@@ -49,9 +57,17 @@ REQUIRED_FALSE_FLAGS = (
     "include_salb_f",
 )
 
+EXPECTED_ABLATION_SPECS: List[Tuple[str, str, Dict[str, Any]]] = [
+    ("drop_diffcl", "exact_dual_and_primal", {"include_diffcl": False}),
+    ("drop_qcoll", "exact_dual_and_primal", {"include_qcoll": False}),
+    ("cutoff_d0_5", "exact_dual_and_primal", {"d0": 5}),
+    ("drop_stcl", "primal_lower_bound", {"include_cl": False, "include_stcl": False}),
+    ("drop_l442", "exact_dual_and_primal", {"include_l442": False}),
+]
+
 
 class InvalidCertificate(Exception):
-    """Raised whenever a certificate fails any structural or mathematical check."""
+    """Raised whenever a certificate or ablation fails any structural or mathematical check."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -174,7 +190,7 @@ def reconstruct_base_rows(
     # 0. Radical budget: aV + bV + cV <= lam
     add({"aV": 1, "bV": 1, "cV": 1}, lam)
 
-    # Per-letter anatomy + prime-saving discrete additive energy
+    # Per-letter anatomy (+ prime-saving discrete additive energy when include_l442 is True)
     for l_idx, let in enumerate(LETTERS):
         id_t: Dict[str, Q | int] = {f"{let}{i}": 1 for i in range(1, d0 + 1)}
         id_t[f"{let}r"] = 1
@@ -189,27 +205,31 @@ def reconstruct_base_rows(
 
         add({f"{let}r": d0, f"W{let}": -1}, 0)
 
-        f_name = ("A", "B", "C")[l_idx]
-        for p in primes:
-            p_t: Dict[str, Q | int] = {f"{let}{i}": 1 for i in range(p, d0 + 1, p)}
-            p_t[f_name] = -1
-            add(p_t, 0)
+        if cfg["include_l442"]:
+            f_name = ("A", "B", "C")[l_idx]
+            for p in primes:
+                p_t: Dict[str, Q | int] = {f"{let}{i}": 1 for i in range(p, d0 + 1, p)}
+                p_t[f_name] = -1
+                add(p_t, 0)
 
     # Pair bounds
     for x, y in (("aV", "bV"), ("aV", "cV"), ("bV", "cV")):
         add({"D": 1, x: -1, y: -1}, 0)
 
-    # Asymmetric discrete (4,4,2) additive-energy bounds (L442)
-    for fi, fj, vi, vj, vk in (
-        ("A", "B", "aV", "bV", "cV"),
-        ("A", "C", "aV", "cV", "bV"),
-        ("B", "C", "bV", "cV", "aV"),
-    ):
-        add({"D": 4, fi: 1, fj: 1, vi: -3, vj: -3, vk: -2}, 0)
+    # Asymmetric discrete (4,4,2) additive-energy bounds (L442, Proposition 2.3(ii))
+    if cfg["include_l442"]:
+        for fi, fj, vi, vj, vk in (
+            ("A", "B", "aV", "bV", "cV"),
+            ("A", "C", "aV", "cV", "bV"),
+            ("B", "C", "bV", "cV", "aV"),
+        ):
+            add({"D": 4, fi: 1, fj: 1, vi: -3, vj: -3, vk: -2}, 0)
 
-    # S3 symmetry-breaking rows (aV <= bV <= cV)
-    add({"bV": 1, "cV": -1}, 0)
-    add({"aV": 1, "bV": -1}, 0)
+    # Symmetry-breaking rows
+    if cfg["symmetry"] in ("bc", "abc"):
+        add({"bV": 1, "cV": -1}, 0)
+    if cfg["symmetry"] == "abc":
+        add({"aV": 1, "bV": -1}, 0)
 
     return rows
 
@@ -223,30 +243,12 @@ def reconstruct_split_branches(
     primes = set(primes_up_to(d0))
     max_mask = (1 << (d0 + 1)) - 1
 
-    # 1. Geometry of Numbers GoN (2-branch)
-    if kind == "gon":
-        require(set(split) == {"type", "masks"}, "Malformed GoN split keys")
-        masks = split["masks"]
-        require(isinstance(masks, list) and len(masks) == 3, "GoN masks must have length 3")
-        t0: Dict[str, Q | int] = {"D": 1, "aV": -1, "bV": -1, "cV": -1}
-        t1: Dict[str, Q | int] = {"D": 1, "aV": -1, "bV": -1, "cV": -1}
-        for let, mask in zip(LETTERS, masks):
-            require(
-                type(mask) is int and 1 <= mask <= max_mask and (mask & 1) == 1,
-                f"Invalid GoN mask {mask!r}",
-            )
-            for h in range(1, d0 + 1):
-                if mask & (1 << (h - 1)):
-                    t0[f"{let}{h}"] = 1
-                    if h > 1:
-                        t1[f"{let}{h}"] = -(h - 1)
-            if mask & (1 << d0):
-                t0[f"{let}r"] = 1
-                t1[f"W{let}"] = -1
-        return [make_row(idx, nvar, t0, 0), make_row(idx, nvar, t1, -1)]
-
-    # 2. Self-Thinning Congruence Lattice stCL (2-branch)
+    # 1. Self-Thinning Congruence Lattice stCL (2-branch, Theorem 3.3)
     if kind == "cl":
+        require(
+            cfg["include_cl"] and cfg["include_stcl"],
+            "Split type 'cl' is forbidden when include_cl/include_stcl is False",
+        )
         require(
             set(split) == {"type", "target", "k", "e1", "e2", "j_mask"},
             f"Malformed CL split keys: {set(split)}",
@@ -281,8 +283,9 @@ def reconstruct_split_branches(
         add_sigma_terms(t1_cl, tau_let, d0, Q(-1))
         return [make_row(idx, nvar, t0_cl, 0), make_row(idx, nvar, t1_cl, Q(-1))]
 
-    # 3. Multi-block Self-Thinning Difference Congruence Lattice diffCL (2- or 3-branch)
+    # 2. Multi-block Self-Thinning Difference Congruence Lattice diffCL (2- or 3-branch, Theorem 3.4)
     if kind == "diffcl":
+        require(cfg["include_diffcl"], "Split type 'diffcl' is forbidden when include_diffcl is False")
         require(
             set(split) == {"type", "target", "h", "ell", "e1", "e2", "j_mask", "thinned"},
             f"Malformed diffcl keys: {set(split)}",
@@ -295,7 +298,7 @@ def reconstruct_split_branches(
             f"Invalid diffcl degrees h={h!r}, ell={ell!r}",
         )
         require(type(j_mask) is int and 0 <= j_mask <= max_mask, f"Invalid diffcl j_mask {j_mask!r}")
-        require(thinned is True, "diffcl thinned must be True in stCL-enabled model")
+        require(thinned is True, "diffcl thinned must be True in elementary 9/16 model")
         e1 = check_mult_list(split["e1"], h, d0, allow_zero_if_one=True, label="diffcl e1")
         e2 = check_mult_list(split["e2"], ell, d0, allow_zero_if_one=True, label="diffcl e2")
 
@@ -344,8 +347,9 @@ def reconstruct_split_branches(
             out.append(make_row(idx, nvar, b2, Q(-1)))
         return out
 
-    # 4. Unthinned Cofactor-Divisor Collision qcoll (3-branch)
+    # 3. Unthinned Cofactor-Divisor Collision qcoll (3-branch, Theorem 3.5)
     if kind == "qcoll":
+        require(cfg["include_qcoll"], "Split type 'qcoll' is forbidden when include_qcoll is False")
         require(
             set(split) == {"type", "variant", "i", "j", "k", "p", "q_mask", "m", "e_k"},
             f"Malformed qcoll keys: {set(split)}",
@@ -403,7 +407,7 @@ def reconstruct_split_branches(
         return [make_row(idx, nvar, qb0, 0), make_row(idx, nvar, qb1, 0), make_row(idx, nvar, qb2, 0)]
 
     raise InvalidCertificate(
-        f"Forbidden or unsupported split type in pruned elementary 9/16 model: {kind!r}"
+        f"Forbidden or unsupported split type in 3-disjunction elementary 9/16 model: {kind!r}"
     )
 
 
@@ -413,8 +417,11 @@ def satisfies(row: Tuple[List[Q], Q], point: Sequence[Q]) -> bool:
 
 
 def canonical_f_values(
-    point: Sequence[Q], d0: int, idx: Dict[str, int]
+    point: Sequence[Q], cfg: Dict[str, Any], idx: Dict[str, int]
 ) -> List[Q]:
+    if not cfg["include_l442"]:
+        return [Q(0), Q(0), Q(0)]
+    d0 = cfg["d0"]
     p_list = primes_up_to(d0)
     out: List[Q] = []
     for let in LETTERS:
@@ -429,7 +436,8 @@ def canonical_f_values(
 def verify_primal_disjunctions(
     point: Sequence[Q], cfg: Dict[str, Any], idx: Dict[str, int], nvar: int
 ) -> int:
-    """Exhaustively verify primal witness against ALL active GoN, stCL, diffCL, and qcoll disjunctions."""
+    """Exhaustively verify primal witness against ALL enabled stCL, diffCL, and qcoll disjunctions,
+    including zero-mass singleton choices `[m]` so zero hidden support assumptions are made."""
     d0 = cfg["d0"]
     primes = primes_up_to(d0)
     checked = 0
@@ -440,28 +448,22 @@ def verify_primal_disjunctions(
         require(any(satisfies(b, point) for b in brs), f"Primal violates {sp['type']}: {sp}")
         checked += 1
 
-    active_gon: List[List[int]] = []
     active_tau: List[List[int]] = []
     active_div: List[List[int]] = []
     active_mult_e: Dict[Tuple[int, int], List[List[int]]] = {}
+    nonempty_mult_e: Dict[Tuple[int, int], List[List[int]]] = {}
 
     for l_idx, let in enumerate(LETTERS):
-        act_g = [h for h in range(2, d0 + 1) if point[idx[f"{let}{h}"]] != 0]
+        act_d = [h for h in range(2, d0 + 1) if point[idx[f"{let}{h}"]] != 0]
         if point[idx[f"{let}r"]] != 0 or point[idx[f"W{let}"]] != 0:
-            act_g.append(d0 + 1)
-        g_masks = []
+            act_d.append(d0 + 1)
         d_masks = []
-        for bits in range(1 << len(act_g)):
-            mg = 1
+        for bits in range(1, 1 << len(act_d)):
             md = 0
-            for bi, g in enumerate(act_g):
+            for bi, g in enumerate(act_d):
                 if bits & (1 << bi):
-                    mg |= 1 << (g - 1)
                     md |= 1 << (g - 1)
-            g_masks.append(mg)
-            if md != 0:
-                d_masks.append(md)
-        active_gon.append(g_masks)
+            d_masks.append(md)
         active_div.append(d_masks)
 
         act_t = [h for h in range(1, d0 + 1) if point[idx[f"{let}{h}"]] != 0]
@@ -481,54 +483,50 @@ def verify_primal_disjunctions(
         items_k1 = [h for h in range(1, d0 + 1) if point[idx[f"{let}{h}"]] != 0]
         if point[idx[f"{let}r"]] != 0 or point[idx[f"W{let}"]] != 0:
             items_k1.append(0)
-        active_mult_e[(l_idx, 1)] = [
-            list(c) for r in range(1, len(items_k1) + 1) for c in combinations(items_k1, r)
-        ]
+        nz_1 = [list(c) for r in range(1, len(items_k1) + 1) for c in combinations(items_k1, r)]
+        active_mult_e[(l_idx, 1)] = nz_1
+        z_1 = [h for h in range(1, d0 + 1) if point[idx[f"{let}{h}"]] == 0]
+        nonempty_mult_e[(l_idx, 1)] = nz_1 + ([[z_1[0]]] if z_1 else [])
+
         for k_deg in range(2, d0 + 1):
             mults = [m for m in range(k_deg, d0 + 1, k_deg) if point[idx[f"{let}{m}"]] != 0]
-            active_mult_e[(l_idx, k_deg)] = [
-                list(c) for r in range(1, len(mults) + 1) for c in combinations(mults, r)
-            ]
+            nz_k = [list(c) for r in range(1, len(mults) + 1) for c in combinations(mults, r)]
+            active_mult_e[(l_idx, k_deg)] = nz_k
+            z_k = [m for m in range(k_deg, d0 + 1, k_deg) if point[idx[f"{let}{m}"]] == 0]
+            nonempty_mult_e[(l_idx, k_deg)] = nz_k + ([[z_k[0]]] if z_k else [])
 
-    # 1. GoN
-    for ma, mb, mc in product(*active_gon):
-        check_split({"type": "gon", "masks": [ma, mb, mc]})
-
-    # 2. stCL
-    for tau in range(3):
-        others = [l for l in range(3) if l != tau]
-        l1, l2 = others[0], others[1]
-        j_masks = list(active_tau[tau]) + [0]
-        for k_deg in range(1, d0 + 1):
-            s1 = [[]] + active_mult_e[(l1, k_deg)]
-            s2 = [[]] + active_mult_e[(l2, k_deg)]
-            for e1 in s1:
-                for e2 in s2:
-                    if not e1 and not e2:
-                        continue
-                    for jm in j_masks:
-                        check_split({"type": "cl", "target": tau, "k": k_deg, "e1": e1, "e2": e2, "j_mask": jm})
-
-    # 3. diffCL
-    for tau in range(3):
-        others = [l for l in range(3) if l != tau]
-        l1, l2 = others[0], others[1]
-        j_masks = [0] + active_div[tau]
-        for h in range(1, d0 + 1):
-            s1 = active_mult_e[(l1, h)]
-            if not s1:
-                continue
-            for ell in range(1, d0 + 1):
-                if ell == h:
-                    continue
-                s2 = active_mult_e[(l2, ell)]
-                if not s2:
-                    continue
+    # 1. stCL (subsumes GoN at k = 1, tau = 0)
+    if cfg["include_cl"] and cfg["include_stcl"]:
+        for tau in range(3):
+            others = [l for l in range(3) if l != tau]
+            l1, l2 = others[0], others[1]
+            j_masks = list(active_tau[tau]) + [0]
+            for k_deg in range(1, d0 + 1):
+                s1 = [[]] + active_mult_e[(l1, k_deg)]
+                s2 = [[]] + active_mult_e[(l2, k_deg)]
                 for e1 in s1:
                     for e2 in s2:
+                        if not e1 and not e2:
+                            continue
                         for jm in j_masks:
-                            check_split(
-                                {
+                            check_split({"type": "cl", "target": tau, "k": k_deg, "e1": e1, "e2": e2, "j_mask": jm})
+
+    # 2. diffCL (including zero-mass singletons)
+    if cfg["include_diffcl"]:
+        for tau in range(3):
+            others = [l for l in range(3) if l != tau]
+            l1, l2 = others[0], others[1]
+            j_masks = [0] + active_div[tau]
+            for h in range(1, d0 + 1):
+                s1 = nonempty_mult_e[(l1, h)]
+                for ell in range(1, d0 + 1):
+                    if ell == h:
+                        continue
+                    s2 = nonempty_mult_e[(l2, ell)]
+                    for e1 in s1:
+                        for e2 in s2:
+                            for jm in j_masks:
+                                check_split({
                                     "type": "diffcl",
                                     "target": tau,
                                     "h": h,
@@ -537,44 +535,40 @@ def verify_primal_disjunctions(
                                     "e2": e2,
                                     "j_mask": jm,
                                     "thinned": True,
-                                }
-                            )
+                                })
 
-    # 4. qcoll
-    qmasks_ip: Dict[Tuple[int, int], List[int]] = {}
-    for i, let in enumerate(LETTERS):
-        for p in primes:
-            act = [
-                h for h in range(2, d0 + 1)
-                if h % p != 0 and point[idx[f"{let}{h}"]] != 0
-            ]
-            if point[idx[f"{let}r"]] != 0 or point[idx[f"W{let}"]] != 0:
-                act.append(d0 + 1)
-            ql = []
-            for bits in range(1, 1 << len(act)):
-                mk = 0
-                for bi, g in enumerate(act):
-                    if bits & (1 << bi):
-                        mk |= 1 << (g - 1)
-                ql.append(mk)
-            qmasks_ip[(i, p)] = ql
-
-    for i in range(3):
-        for j in range(3):
-            if j == i:
-                continue
-            k = 3 - i - j
+    # 3. qcoll (including zero-mass singletons)
+    if cfg["include_qcoll"]:
+        qmasks_ip: Dict[Tuple[int, int], List[int]] = {}
+        for i, let in enumerate(LETTERS):
             for p in primes:
-                ql = [0] + qmasks_ip[(i, p)]
-                for m in range(1, d0 + 1):
-                    ekl = active_mult_e[(k, m)]
-                    if not ekl:
-                        continue
-                    for e_k in ekl:
-                        for qm in ql:
-                            for var in ("ac", "ap"):
-                                check_split(
-                                    {
+                act = [
+                    h for h in range(2, d0 + 1)
+                    if h % p != 0 and point[idx[f"{let}{h}"]] != 0
+                ]
+                if point[idx[f"{let}r"]] != 0 or point[idx[f"W{let}"]] != 0:
+                    act.append(d0 + 1)
+                ql = []
+                for bits in range(1, 1 << len(act)):
+                    mk = 0
+                    for bi, g in enumerate(act):
+                        if bits & (1 << bi):
+                            mk |= 1 << (g - 1)
+                    ql.append(mk)
+                qmasks_ip[(i, p)] = ql
+
+        for i in range(3):
+            for j in range(3):
+                if j == i:
+                    continue
+                k = 3 - i - j
+                for p in primes:
+                    ql = [0] + qmasks_ip[(i, p)]
+                    for m in range(1, d0 + 1):
+                        for e_k in nonempty_mult_e[(k, m)]:
+                            for qm in ql:
+                                for var in ("ac", "ap"):
+                                    check_split({
                                         "type": "qcoll",
                                         "variant": var,
                                         "i": i,
@@ -584,18 +578,42 @@ def verify_primal_disjunctions(
                                         "q_mask": qm,
                                         "m": m,
                                         "e_k": e_k,
-                                    }
-                                )
+                                    })
 
     return checked
 
 
-def verify_certificate(cert: Any, require_primal: bool = True) -> Dict[str, Any]:
-    sys.setrecursionlimit(max(sys.getrecursionlimit(), 4000))
-    require(isinstance(cert, dict), "Certificate must be a JSON object")
-    require(cert.get("schema") == SCHEMA_NAME, f"Wrong schema: {cert.get('schema')!r}")
+def verify_primal_point(
+    primal: Any,
+    bound: Q,
+    cfg: Dict[str, Any],
+    names: List[str],
+    idx: Dict[str, int],
+    base_rows: List[Tuple[List[Q], Q]],
+    require_zero_tail: bool = False,
+) -> int:
+    require(isinstance(primal, dict) and set(primal) <= set(names), "Malformed primal dict")
+    point = [parse_rational(primal.get(nm, 0)) for nm in names]
+    require(all(v >= 0 for v in point), "Primal has negative coordinate")
+    require(point[idx["D"]] == bound, f"Primal D={point[idx['D']]} != bound {bound}")
+    if require_zero_tail:
+        for let in LETTERS:
+            require(
+                point[idx[f"{let}r"]] == 0 and point[idx[f"W{let}"]] == 0,
+                f"Expected zero-tail primal on {let}, got {let}r={point[idx[f'{let}r']]}, W{let}={point[idx[f'W{let}']]}",
+            )
+    f_canon = canonical_f_values(point, cfg, idx)
+    for l_idx, fnm in enumerate(("A", "B", "C")):
+        require(
+            point[idx[fnm]] == f_canon[l_idx],
+            f"Primal {fnm}={point[idx[fnm]]} is not canonical F_canon={f_canon[l_idx]}",
+        )
+    for r_i, row in enumerate(base_rows):
+        require(satisfies(row, point), f"Primal violates base row {r_i}")
+    return verify_primal_disjunctions(point, cfg, idx, len(names))
 
-    cfg = cert.get("config")
+
+def verify_config(cfg: Any, allow_ablation: bool = False) -> int:
     require(isinstance(cfg, dict), "Missing config object")
     required_cfg = {
         "d0", "alpha", "lam", "tier", "symmetry", "exact_bc_shell",
@@ -603,7 +621,10 @@ def verify_certificate(cert: Any, require_primal: bool = True) -> Dict[str, Any]
     }
     require(set(cfg) == required_cfg, f"Config keys mismatch: {set(cfg)}")
     d0 = cfg["d0"]
-    require(type(d0) is int and d0 == 6, f"Pruned elementary 9/16 model requires d0=6, got {d0!r}")
+    if allow_ablation:
+        require(type(d0) is int and d0 in (5, 6), f"Ablation requires d0 in (5, 6), got {d0!r}")
+    else:
+        require(type(d0) is int and d0 == 6, f"Elementary 9/16 model requires d0=6, got {d0!r}")
     alpha = parse_rational(cfg["alpha"])
     lam = parse_rational(cfg["lam"])
     require(alpha == Q(1) and lam == Q(1), f"Expected (alpha, lam) = (1, 1), got ({alpha}, {lam})")
@@ -612,9 +633,27 @@ def verify_certificate(cert: Any, require_primal: bool = True) -> Dict[str, Any]
     require(cfg["exact_bc_shell"] is False, "exact_bc_shell must be False under symmetry='abc'")
 
     for tkey in REQUIRED_TRUE_FLAGS:
-        require(cfg[tkey] is True, f"Required elementary flag {tkey} must be True")
+        require(isinstance(cfg[tkey], bool), f"Flag {tkey} must be bool")
+        if not allow_ablation:
+            require(cfg[tkey] is True, f"Required elementary flag {tkey} must be True")
+    require(
+        cfg["include_cl"] == cfg["include_stcl"],
+        "include_cl and include_stcl must match in standalone elementary model",
+    )
     for fkey in REQUIRED_FALSE_FLAGS:
-        require(cfg[fkey] is False, f"Pruned elementary 9/16 model strictly forbids {fkey}=True")
+        require(cfg[fkey] is False, f"Elementary 9/16 model strictly forbids {fkey}=True")
+    return d0
+
+
+def verify_certificate(
+    cert: Any, require_primal: bool = True, allow_ablation: bool = False
+) -> Dict[str, Any]:
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 4000))
+    require(isinstance(cert, dict), "Certificate must be a JSON object")
+    require(cert.get("schema") == SCHEMA_NAME, f"Wrong schema: {cert.get('schema')!r}")
+
+    cfg = cert.get("config")
+    d0 = verify_config(cfg, allow_ablation=allow_ablation)
 
     names, idx = build_variable_layout(d0)
     nvar = len(names)
@@ -720,20 +759,9 @@ def verify_certificate(cert: Any, require_primal: bool = True) -> Dict[str, Any]
     check_node(cert.get("tree"), active_rows, 0)
 
     if "primal" in cert:
-        primal = cert["primal"]
-        require(isinstance(primal, dict) and set(primal) <= set(names), "Malformed primal dict")
-        point = [parse_rational(primal.get(nm, 0)) for nm in names]
-        require(all(v >= 0 for v in point), "Primal has negative coordinate")
-        require(point[idx["D"]] == bound, f"Primal D={point[idx['D']]} != bound {bound}")
-        f_canon = canonical_f_values(point, d0, idx)
-        for l_idx, fnm in enumerate(("A", "B", "C")):
-            require(
-                point[idx[fnm]] == f_canon[l_idx],
-                f"Primal {fnm}={point[idx[fnm]]} is not canonical F_canon={f_canon[l_idx]}",
-            )
-        for r_i, row in enumerate(base_rows):
-            require(satisfies(row, point), f"Primal violates base row {r_i}")
-        stats["primal_disjunctions_checked"] = verify_primal_disjunctions(point, cfg, idx, nvar)
+        stats["primal_disjunctions_checked"] = verify_primal_point(
+            cert["primal"], bound, cfg, names, idx, base_rows
+        )
         stats["primal_verified"] = True
     elif require_primal:
         raise InvalidCertificate("Certificate requires a verified primal witness")
@@ -746,10 +774,11 @@ def verify_certificate(cert: Any, require_primal: bool = True) -> Dict[str, Any]
     return stats
 
 
-def verify_symmetric_witness(cfg: Dict[str, Any]) -> int:
-    """Also verify the symmetric zero-tail witness (a1,a5)=(1/16,3/16), (b1,b4)=(c1,c4)=(3/16,3/16)."""
+def verify_sharpness_witnesses(cfg: Dict[str, Any]) -> Tuple[int, int]:
+    """Verify both the symmetric zero-tail 9/16 witness and the archimedean-compatible
+    (sigma_b = sigma_c = 1, bV <= cV) 9/16 witness cited in Section 4.3."""
     names, idx = build_variable_layout(cfg["d0"])
-    nvar = len(names)
+    base_rows = reconstruct_base_rows(cfg, idx, len(names))
     sym_primal = {
         "a1": "1/16", "a5": "3/16",
         "b1": "3/16", "b4": "3/16",
@@ -758,11 +787,105 @@ def verify_symmetric_witness(cfg: Dict[str, Any]) -> int:
         "A": "3/16", "B": "3/16", "C": "3/16",
         "D": "9/16",
     }
-    point = [parse_rational(sym_primal.get(nm, 0)) for nm in names]
-    base_rows = reconstruct_base_rows(cfg, idx, nvar)
-    for r_i, row in enumerate(base_rows):
-        require(satisfies(row, point), f"Symmetric 9/16 witness violates base row {r_i}")
-    return verify_primal_disjunctions(point, cfg, idx, nvar)
+    sym_checks = verify_primal_point(
+        sym_primal, EXPECTED_BOUND, cfg, names, idx, base_rows, require_zero_tail=True
+    )
+
+    arch_cfg = copy.deepcopy(cfg)
+    arch_cfg["symmetry"] = "bc"
+    arch_base = reconstruct_base_rows(arch_cfg, idx, len(names))
+    arch_primal = {
+        "a1": "3/16", "a4": "3/16",
+        "b1": "1/16", "b5": "3/16",
+        "c1": "3/16", "c4": "3/16", "Wc": "1/16",
+        "aV": "3/8", "bV": "1/4", "cV": "3/8",
+        "A": "3/16", "B": "3/16", "C": "3/16",
+        "D": "9/16",
+    }
+    arch_checks = verify_primal_point(arch_primal, EXPECTED_BOUND, arch_cfg, names, idx, arch_base)
+    pt = [parse_rational(arch_primal.get(nm, 0)) for nm in names]
+    for let in ("b", "c"):
+        sig = sum(h * pt[idx[f"{let}{h}"]] for h in range(1, 7)) + pt[idx[f"{let}r"]] + pt[idx[f"W{let}"]]
+        require(sig == Q(1), f"Archimedean witness fails sigma_{let}=1: got {sig}")
+    return sym_checks, arch_checks
+
+
+def verify_ablations(
+    base_cfg: Dict[str, Any], abl_doc: Any, summary_rows: Any
+) -> Tuple[int, int]:
+    """Independently verify all 5 ablation certificates and exact match with summary_9_16_pruned.json."""
+    require(isinstance(abl_doc, dict), "Ablation certificate file must be a JSON object")
+    require(abl_doc.get("schema") == ABL_SCHEMA_NAME, f"Wrong ablation schema: {abl_doc.get('schema')!r}")
+    entries = abl_doc.get("entries")
+    require(isinstance(entries, list), "Ablation entries must be a list")
+    require(isinstance(summary_rows, list), "Summary ablations must be a list")
+    require(
+        len(entries) == len(EXPECTED_ABLATION_SPECS),
+        f"Expected {len(EXPECTED_ABLATION_SPECS)} ablation entries, got {len(entries)}",
+    )
+    require(
+        len(summary_rows) == len(EXPECTED_ABLATION_SPECS),
+        f"Expected {len(EXPECTED_ABLATION_SPECS)} summary ablation rows, got {len(summary_rows)}",
+    )
+
+    total_dual_leaves = 0
+    total_primal_checks = 0
+
+    for (exp_key, exp_cert_kind, overrides), entry, srow in zip(
+        EXPECTED_ABLATION_SPECS, entries, summary_rows
+    ):
+        require(isinstance(entry, dict) and isinstance(srow, dict), "Malformed ablation object")
+        require(entry.get("key") == exp_key, f"Expected ablation key {exp_key!r}, got {entry.get('key')!r}")
+        require(srow.get("key") == exp_key, f"Summary ablation key mismatch: {srow.get('key')!r} != {exp_key!r}")
+        require(
+            entry.get("certification") == exp_cert_kind and srow.get("certification") == exp_cert_kind,
+            f"Ablation {exp_key} certification mismatch",
+        )
+
+        expected_cfg = copy.deepcopy(base_cfg)
+        expected_cfg.update(overrides)
+        require(entry.get("config") == expected_cfg, f"Ablation {exp_key} config mismatch: {entry.get('config')}")
+        require(srow.get("d0") == expected_cfg["d0"], f"Summary {exp_key} d0 mismatch")
+
+        bound = parse_rational(entry.get("bound"))
+        require(bound > EXPECTED_BOUND, f"Ablation {exp_key} bound {bound} does not strictly exceed 9/16")
+        require(
+            parse_rational(srow.get("bound")) == bound,
+            f"Summary ablation {exp_key} bound {srow.get('bound')!r} != certified bound {bound}",
+        )
+        require(
+            parse_rational(srow.get("delta_vs_9_16")) == bound - EXPECTED_BOUND,
+            f"Summary ablation {exp_key} delta_vs_9_16 mismatch",
+        )
+        require(
+            srow.get("primal") == entry.get("primal"),
+            f"Summary ablation {exp_key} primal witness mismatch",
+        )
+
+        if exp_cert_kind == "exact_dual_and_primal":
+            astats = verify_certificate(entry, require_primal=True, allow_ablation=True)
+            require(
+                parse_rational(astats["max_dual_rhs"]) == bound,
+                f"Ablation {exp_key} max_dual_rhs {astats['max_dual_rhs']} != bound {bound}",
+            )
+            require(srow.get("branches") == astats["branches"], f"Summary {exp_key} branches mismatch")
+            require(srow.get("dual_leaves") == astats["dual_leaves"], f"Summary {exp_key} dual_leaves mismatch")
+            require(srow.get("farkas_leaves") == astats["farkas_leaves"], f"Summary {exp_key} farkas_leaves mismatch")
+            require(srow.get("max_depth") == astats["max_depth"], f"Summary {exp_key} max_depth mismatch")
+            require(srow.get("split_types") == astats["split_types"], f"Summary {exp_key} split_types mismatch")
+            total_dual_leaves += astats["dual_leaves"]
+            total_primal_checks += astats["primal_disjunctions_checked"]
+        else:
+            d0 = verify_config(entry.get("config"), allow_ablation=True)
+            names, idx = build_variable_layout(d0)
+            require(entry.get("variables") == names, f"Ablation {exp_key} variables mismatch")
+            base_rows = reconstruct_base_rows(expected_cfg, idx, len(names))
+            require(entry.get("base_row_count") == len(base_rows), f"Ablation {exp_key} base_row_count mismatch")
+            total_primal_checks += verify_primal_point(
+                entry.get("primal"), bound, expected_cfg, names, idx, base_rows, require_zero_tail=True
+            )
+
+    return total_dual_leaves, total_primal_checks
 
 
 def build_de_bruijn_leaf_fixture(template_cfg: Dict[str, Any]) -> Dict[str, Any]:
@@ -786,15 +909,19 @@ def build_de_bruijn_leaf_fixture(template_cfg: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
-    """Run positive controls on all 4 retained families and adversarial corruption rejection checks."""
+def run_corruption_self_test(
+    branch_cert: Dict[str, Any],
+    abl_doc: Dict[str, Any] | None = None,
+    sdata: Dict[str, Any] | None = None,
+) -> Tuple[int, int]:
+    """Run positive controls on all 3 retained families and adversarial corruption rejection checks."""
     leaf_cert = build_de_bruijn_leaf_fixture(branch_cert["config"])
     verify_certificate(leaf_cert, require_primal=False)
     valid_leaf = copy.deepcopy(leaf_cert["tree"])
     d0 = leaf_cert["config"]["d0"]
 
     positive_splits = [
-        ({"type": "gon", "masks": [1, 1, 1]}, 2),
+        ({"type": "cl", "target": 0, "k": 1, "e1": [1], "e2": [1], "j_mask": 126}, 2),
         ({"type": "cl", "target": 1, "k": 2, "e1": [2], "e2": [2], "j_mask": 0}, 2),
         ({"type": "cl", "target": 2, "k": 2, "e1": [2], "e2": [2], "j_mask": 1 << d0}, 2),
         ({"type": "diffcl", "target": 2, "h": 1, "ell": 2, "e1": [1], "e2": [2], "j_mask": 0, "thinned": True}, 3),
@@ -820,10 +947,16 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
     cases.append(("dropped_branch", c, "children, got 1", True))
 
     # 2. Extra branch
-    cases.append(("extra_branch", graft({"type": "gon", "masks": [1, 1, 1]}, 3), "requires 2 children, got 3", False))
+    cases.append((
+        "extra_branch",
+        graft({"type": "cl", "target": 0, "k": 1, "e1": [1], "e2": [1], "j_mask": 0}, 3),
+        "requires 2 children, got 3",
+        False,
+    ))
 
-    # 3-10. Every pruned / Tier-2 split type MUST be rejected
+    # 3-11. Every pruned / redundant / Tier-2 split type (including GoN!) MUST be rejected
     for forbidden_type, n_ch in (
+        ("gon", 2),
         ("hua", 1),
         ("modcoll", 3),
         ("modcoll3", 7),
@@ -840,13 +973,13 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
             False,
         ))
 
-    # 11-18. Every pruned / Tier-2 config flag MUST be rejected if enabled
+    # 12-19. Every pruned / Tier-2 config flag MUST be rejected if enabled
     for fkey in REQUIRED_FALSE_FLAGS:
         c = copy.deepcopy(leaf_cert)
         c["config"][fkey] = True
         cases.append((f"forbidden_flag_{fkey}", c, f"strictly forbids {fkey}=True", False))
 
-    # 19. qcoll q_mask overlapping multiple of p
+    # 20. qcoll q_mask overlapping multiple of p
     cases.append((
         "qcoll_qmask_hits_p",
         graft({"type": "qcoll", "variant": "ap", "i": 0, "j": 1, "k": 2, "p": 3, "q_mask": 32, "m": 2, "e_k": [2]}, 3),
@@ -854,7 +987,7 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
         False,
     ))
 
-    # 20. qcoll invalid variant
+    # 21. qcoll invalid variant
     cases.append((
         "qcoll_bad_variant",
         graft({"type": "qcoll", "variant": "xx", "i": 0, "j": 1, "k": 2, "p": 2, "q_mask": 4, "m": 2, "e_k": [2]}, 3),
@@ -862,7 +995,7 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
         False,
     ))
 
-    # 21. diffcl with h == ell
+    # 22. diffcl with h == ell
     cases.append((
         "diffcl_h_eq_ell",
         graft({"type": "diffcl", "target": 2, "h": 2, "ell": 2, "e1": [2], "e2": [2], "j_mask": 0, "thinned": True}, 2),
@@ -870,7 +1003,7 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
         False,
     ))
 
-    # 22. CL remainder group 0 with k=2
+    # 23. CL remainder group 0 with k=2
     cases.append((
         "cl_rem_with_k2",
         graft({"type": "cl", "target": 1, "k": 2, "e1": [0], "e2": [2], "j_mask": 1}, 2),
@@ -878,19 +1011,11 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
         False,
     ))
 
-    # 23. CL non-divisible multiplicity
+    # 24. CL non-divisible multiplicity
     cases.append((
         "cl_nondivisible_mult",
         graft({"type": "cl", "target": 2, "k": 3, "e1": [2], "e2": [3], "j_mask": 1}, 2),
         "Invalid multiplicity 2 for degree 3",
-        False,
-    ))
-
-    # 24. GoN mask missing group 1
-    cases.append((
-        "gon_missing_group1",
-        graft({"type": "gon", "masks": [2, 1, 1]}, 2),
-        "Invalid GoN mask",
         False,
     ))
 
@@ -947,20 +1072,88 @@ def run_corruption_self_test(branch_cert: Dict[str, Any]) -> Tuple[int, int]:
             )
             continue
         raise InvalidCertificate(f"Self-test FAILED: corruption '{label}' was wrongly accepted!")
-    return len(positive_splits), len(cases)
+
+    abl_adv = 0
+    if abl_doc is not None and sdata is not None:
+        abl_cases: List[Tuple[str, Dict[str, Any], List[Dict[str, Any]], str]] = []
+
+        # 34. Tampered summary drop_stcl bound -> 0 (Astra's exact regression test!)
+        bad_s1 = copy.deepcopy(sdata["ablations"])
+        bad_s1[3]["bound"] = "0"
+        abl_cases.append(("ablation_summary_stcl_zero", copy.deepcopy(abl_doc), bad_s1, "Summary ablation drop_stcl bound"))
+
+        # 35. Tampered certificate + summary drop_stcl bound -> 9/16 (not strictly > 9/16)
+        bad_a2 = copy.deepcopy(abl_doc)
+        bad_s2 = copy.deepcopy(sdata["ablations"])
+        bad_a2["entries"][3]["bound"] = "9/16"
+        bad_s2[3]["bound"] = "9/16"
+        abl_cases.append(("ablation_stcl_not_above_9_16", bad_a2, bad_s2, "does not strictly exceed 9/16"))
+
+        # 36. False drop_stcl primal a1=b1=c1=1/3, D=2/3 (refuted by zero-mass diffCL!)
+        bad_a3 = copy.deepcopy(abl_doc)
+        bad_s3 = copy.deepcopy(sdata["ablations"])
+        fake_p = {"a1": "1/3", "b1": "1/3", "c1": "1/3", "aV": "1/3", "bV": "1/3", "cV": "1/3", "D": "2/3"}
+        bad_a3["entries"][3]["bound"] = "2/3"
+        bad_a3["entries"][3]["primal"] = fake_p
+        bad_s3[3]["bound"] = "2/3"
+        bad_s3[3]["delta_vs_9_16"] = str(Q(2, 3) - Q(9, 16))
+        bad_s3[3]["primal"] = fake_p
+        abl_cases.append(("ablation_stcl_refuted_by_zero_mass_diffcl", bad_a3, bad_s3, "Primal violates diffcl"))
+
+        # 37. Sneaking a forbidden diffcl split into drop_diffcl's dual tree
+        bad_a4 = copy.deepcopy(abl_doc)
+        bad_a4["entries"][0]["tree"] = {
+            "split": {"type": "diffcl", "target": 2, "h": 1, "ell": 2, "e1": [1], "e2": [2], "j_mask": 0, "thinned": True},
+            "children": [copy.deepcopy(valid_leaf) for _ in range(3)],
+        }
+        abl_cases.append(("ablation_sneaked_dropped_diffcl", bad_a4, copy.deepcopy(sdata["ablations"]), "forbidden when include_diffcl is False"))
+
+        # 38. Tampered drop_diffcl dual bound tightened to 563/1000 (still > 9/16, but < 31/55!)
+        bad_a5 = copy.deepcopy(abl_doc)
+        bad_s5 = copy.deepcopy(sdata["ablations"])
+        bad_a5["entries"][0]["bound"] = "563/1000"
+        bad_s5[0]["bound"] = "563/1000"
+        bad_s5[0]["delta_vs_9_16"] = str(Q(563, 1000) - Q(9, 16))
+        bad_a5["entries"][0]["primal"]["D"] = "563/1000"
+        bad_s5[0]["primal"]["D"] = "563/1000"
+        abl_cases.append(("ablation_tightened_false_bound", bad_a5, bad_s5, "exceeds claimed bound"))
+
+        for label, bad_abl, bad_sum, expected_msg in abl_cases:
+            try:
+                verify_ablations(branch_cert["config"], bad_abl, bad_sum)
+            except InvalidCertificate as exc:
+                require(
+                    expected_msg in str(exc),
+                    f"Ablation self-test '{label}' failed for wrong reason: got {exc!r}, expected {expected_msg!r}",
+                )
+                abl_adv += 1
+                continue
+            raise InvalidCertificate(f"Ablation self-test FAILED: '{label}' was wrongly accepted!")
+
+    return len(positive_splits), len(cases) + abl_adv
 
 
-def verify_manifest(cert_dir: Path, cert_name: str) -> str:
+def verify_manifest(cert_dir: Path, expected_files: Sequence[str]) -> Dict[str, str]:
     manifest = cert_dir / "MANIFEST.sha256"
     require(manifest.exists(), f"Missing manifest: {manifest}")
     lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
-    require(len(lines) == 1, f"Expected 1 manifest entry, got {len(lines)}")
-    parts = lines[0].split()
-    require(len(parts) == 2 and parts[1] == cert_name, f"Malformed manifest line: {lines[0]!r}")
-    expected_hex = parts[0]
-    actual_hex = hashlib.sha256((cert_dir / cert_name).read_bytes()).hexdigest()
-    require(actual_hex == expected_hex, f"SHA-256 mismatch: {actual_hex} != {expected_hex}")
-    return actual_hex
+    require(
+        len(lines) == len(expected_files),
+        f"Expected {len(expected_files)} manifest entries, got {len(lines)}",
+    )
+    digests: Dict[str, str] = {}
+    for ln in lines:
+        parts = ln.split()
+        require(len(parts) == 2, f"Malformed manifest line: {ln!r}")
+        expected_hex, fname = parts
+        require(fname not in digests, f"Duplicate manifest entry: {fname}")
+        fpath = cert_dir / fname
+        require(fpath.exists(), f"Missing file listed in manifest: {fname}")
+        actual_hex = hashlib.sha256(fpath.read_bytes()).hexdigest()
+        require(actual_hex == expected_hex, f"SHA-256 mismatch for {fname}: {actual_hex} != {expected_hex}")
+        digests[fname] = actual_hex
+    require(set(digests) == set(expected_files), f"Manifest files {set(digests)} != {set(expected_files)}")
+    return digests
 
 
 def main() -> None:
@@ -975,37 +1168,55 @@ def main() -> None:
     require(cert_path.exists(), f"Certificate file not found: {cert_path}")
 
     cert = json.loads(cert_path.read_text())
-    stats = verify_certificate(cert, require_primal=True)
+    stats = verify_certificate(cert, require_primal=True, allow_ablation=False)
     require(parse_rational(stats["bound"]) == EXPECTED_BOUND, f"Expected bound 9/16, got {stats['bound']}")
     require(parse_rational(stats["max_dual_rhs"]) == EXPECTED_BOUND, f"Expected max dual RHS 9/16, got {stats['max_dual_rhs']}")
+    require("gon" not in stats["split_types"], "Redundant GoN split present in 3-disjunction certificate")
 
-    sym_checked = verify_symmetric_witness(cert["config"])
+    sym_checked, arch_checked = verify_sharpness_witnesses(cert["config"])
 
     print(
         f"PASS {cert_path.name} | D={stats['bound']} (max_dual_rhs={stats['max_dual_rhs']}) "
         f"| br={stats['branches']} dual={stats['dual_leaves']} fk={stats['farkas_leaves']} "
         f"depth={stats['max_depth']} max_L1={stats['max_leaf_l1']} "
         f"| splits={stats['split_types']} qcoll_vars={stats['qcoll_variants']} "
-        f"| primal_checks={stats['primal_disjunctions_checked']} sym_checks={sym_checked}"
+        f"| primal_checks={stats['primal_disjunctions_checked']} sym_checks={sym_checked} arch_checks={arch_checked}"
     )
 
+    abl_doc = None
+    sdata = None
     if args.certificate is None:
-        digest = verify_manifest(cert_dir, EXPECTED_CERT_FILE)
-        print(f"PASS MANIFEST.sha256: verified {digest[:16]}...  {EXPECTED_CERT_FILE}")
+        digests = verify_manifest(cert_dir, (EXPECTED_ABL_FILE, EXPECTED_CERT_FILE))
+        print(
+            f"PASS MANIFEST.sha256: verified {digests[EXPECTED_CERT_FILE][:16]}... ({EXPECTED_CERT_FILE}) "
+            f"& {digests[EXPECTED_ABL_FILE][:16]}... ({EXPECTED_ABL_FILE})"
+        )
+        abl_path = cert_dir / EXPECTED_ABL_FILE
         summary_path = elem_root / "results" / "summary_9_16_pruned.json"
-        if summary_path.exists():
-            sdata = json.loads(summary_path.read_text())
-            require(sdata["sha256"] == digest, "Summary sha256 mismatch")
-            require(parse_rational(sdata["bound"]) == EXPECTED_BOUND, "Summary bound mismatch")
-            require(sdata["branches"] == stats["branches"], "Summary branches mismatch")
-            require(sdata["dual_leaves"] == stats["dual_leaves"], "Summary dual_leaves mismatch")
-            require(sdata["farkas_leaves"] == stats["farkas_leaves"], "Summary farkas_leaves mismatch")
-            require(sdata["max_depth"] == stats["max_depth"], "Summary max_depth mismatch")
-            require(sdata["split_types"] == stats["split_types"], "Summary split_types mismatch")
-            print(f"PASS {summary_path.name}: verified exact tree metadata + {len(sdata.get('ablations', []))} ablation rows")
+        require(summary_path.exists(), f"Missing summary file: {summary_path}")
+        abl_doc = json.loads(abl_path.read_text())
+        sdata = json.loads(summary_path.read_text())
+        require(sdata.get("sha256") == digests[EXPECTED_CERT_FILE], "Summary sha256 mismatch")
+        require(sdata.get("ablations_file") == EXPECTED_ABL_FILE, "Summary ablations_file mismatch")
+        require(sdata.get("ablations_sha256") == digests[EXPECTED_ABL_FILE], "Summary ablations_sha256 mismatch")
+        require(parse_rational(sdata.get("bound")) == EXPECTED_BOUND, "Summary bound mismatch")
+        require(sdata.get("branches") == stats["branches"], "Summary branches mismatch")
+        require(sdata.get("dual_leaves") == stats["dual_leaves"], "Summary dual_leaves mismatch")
+        require(sdata.get("farkas_leaves") == stats["farkas_leaves"], "Summary farkas_leaves mismatch")
+        require(sdata.get("max_depth") == stats["max_depth"], "Summary max_depth mismatch")
+        require(sdata.get("split_types") == stats["split_types"], "Summary split_types mismatch")
+        require(sdata.get("primal") == cert["primal"], "Summary primal mismatch")
+
+        abl_dual_leaves, abl_primal_checks = verify_ablations(
+            cert["config"], abl_doc, sdata.get("ablations")
+        )
+        print(
+            f"PASS {EXPECTED_ABL_FILE} & {summary_path.name}: verified all 5 ablations "
+            f"({abl_dual_leaves} ablation dual leaves + {abl_primal_checks} ablation primal disjunction checks)"
+        )
 
     if args.self_test:
-        n_pos, n_adv = run_corruption_self_test(cert)
+        n_pos, n_adv = run_corruption_self_test(cert, abl_doc=abl_doc, sdata=sdata)
         print(f"PASS corruption self-test: {n_pos} positive controls + {n_adv}/{n_adv} adversarial corruptions rejected")
 
 
