@@ -7,7 +7,7 @@ Unconditional **two-tier** improvements on the exceptional set $N_\lambda(X)$ an
 
 **Preprint (Zenodo):** Bradley Arthur Taylor, *A Two-Tier Frontier for the Exceptional Set in the $abc$ Conjecture via Curve Lifting and Large-Coefficient Diagonal Surfaces* (November 22, 2026), [DOI: 10.5281/zenodo.24449077](https://doi.org/10.5281/zenodo.24449077) ([local PDF](paper/main.pdf)).
 
-**Standalone Elementary $9/16$ Paper & End-to-End Lean 4 Proof (`elementary_9_16/`):** Bradley Arthur Taylor, *An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture* (November 28, 2026) — self-contained manuscript ([elementary_9_16/paper/main.pdf](elementary_9_16/paper/main.pdf)), **unconditional end-to-end Lean 4 (`v4.35.0` / Mathlib) formalization** (`elementary_9_16/lean/`, verified axiom-clean across all 28 declarations by `AxiomAudit.lean` with zero `sorry`, zero `native_decide`, and zero custom axioms), minimal 3-disjunction certificate (`elementary_9_16/certificates/elem_9_16_pruned.json`), certified 5-ablation suite (`elementary_9_16/certificates/elem_9_16_ablations.json`), and standalone zero-float verifier (`elementary_9_16/src/verify_9_16.py`).
+**Standalone Elementary $9/16$ Paper & End-to-End Lean 4 Proof (`elementary_9_16/`):** Bradley Arthur Taylor, *An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture* (November 29, 2026) — self-contained manuscript ([elementary_9_16/paper/main.pdf](elementary_9_16/paper/main.pdf)), **unconditional end-to-end Lean 4 (`v4.35.0` / Mathlib) formalization** (`elementary_9_16/lean/`, verified axiom-clean across all 28 declarations by `AxiomAudit.lean` with zero `sorry`, zero `native_decide`, and zero custom axioms), minimal 3-disjunction certificate (`elementary_9_16/certificates/elem_9_16_pruned.json`), certified 5-ablation suite (`elementary_9_16/certificates/elem_9_16_ablations.json`), and standalone zero-float verifier (`elementary_9_16/src/verify_9_16.py`).
 
 ## Overview
 
@@ -29,7 +29,7 @@ $$
 
 ## Headline Results
 
-### 1. Unrestricted $N_\lambda(X)$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de Bruijn, Zhang, Zeng, and Theorem 1.1)
+### 1. Unrestricted $N_\lambda(X)$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de Bruijn, H. Li, Zhang, Zeng, and Theorem 1.1)
 
 | Bound / Reference | Analytic Inputs | Exact $\delta$ | Decimal | Certificate |
 | :--- | :--- | ---: | ---: | :--- |

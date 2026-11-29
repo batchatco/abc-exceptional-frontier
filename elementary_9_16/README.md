@@ -12,13 +12,13 @@ For the companion two-tier study across imbalanced triples $a \le c^\alpha$ and 
 
 ## Minimal 3-Disjunction Elementary Core & Verified Irredundancy
 
-Compared with Tier 1 of the full two-parameter $(\alpha,\lambda)$ sweep (`../certificates/elem_unres_alpha1_lam1.json`), this standalone $9/16$ package **completely removes** six auxiliary mechanisms as well as redundant geometry-of-numbers (`GoN`) splits (which follow directly from `stCL` at degree $k = 1$, Remark 3.4):
+Compared with Tier 1 of the full two-parameter $(\alpha,\lambda)$ sweep (`../certificates/elem_unres_alpha1_lam1.json`), this standalone $9/16$ package **completely removes** six auxiliary mechanisms as well as redundant geometry-of-numbers (`GoN`) splits (which follow directly from `stCL` at degree $k = 1$, Remark 1):
 - **Disabled / eliminated:** `GoN` (subsumed by $k=1$ `stCL`), Hua's Weyl-sum lemma (`Hua`), 1-/2-block and 3-block modular character-sum collisions (`modcoll`, `modcoll3`), Coppersmith's bivariate polynomial-lattice rule (`cop_elem`), standalone prime collisions (`coll_p`), and self-thinned cofactor strips (`st_qcoll`).
 - **Retained minimal elementary core ($d_0 = 6$):**
   1. `L442` — finite-set Cauchy–Schwarz prime-saving additive energy and asymmetric $(4,4,2)$ bound (proved purely combinatorially with zero Fourier/circle integrals, Proposition 2.3);
   2. `stCL` — 2-branch self-thinning 2D congruence-lattice disjunction (Theorem 3.3);
-  3. `diffCL` — 2-/3-branch self-thinning 2D difference-lattice disjunction (Theorem 3.5);
-  4. `qcoll` — 3-branch unthinned cofactor-divisor collision disjunction using only 1D progressions and axis-aligned 2D boxes (Theorem 3.6).
+  3. `diffCL` — 2-/3-branch self-thinning 2D difference-lattice disjunction (Theorem 3.4);
+  4. `qcoll` — 3-branch unthinned cofactor-divisor collision disjunction using only 1D progressions and axis-aligned 2D boxes (Theorem 3.5).
 
 Every retained ingredient is strictly irredundant for $9/16$, and every row of the ablation table is independently machine-verified by `src/verify_9_16.py` against `certificates/elem_9_16_ablations.json`:
 
@@ -48,7 +48,7 @@ Theorem 1.1 is proved unconditionally end-to-end in Lean 4 (`v4.35.0` + Mathlib 
 - `AbcElem916/AdditiveEnergy.lean` — Purely combinatorial Cauchy–Schwarz proofs of `card_abc_pow_four_le` and `prime_saving_addEnergy` (`L442`, Proposition 2.3).
 - `AbcElem916/Lattice2D.lean` — Chinese Remainder Theorem $k$-th root bound `card_coprime_pow_congr_le` (Lemma 3.1) and Lagrange–Gauss reduced-basis counting in sheared 2D lattices `sheared_lattice_dichotomy` and `card_prim_sheared_lattice_le` (Lemma 3.2).
 - `AbcElem916/Anatomy.lean` — Exact prime-multiplicity block/tail decomposition at $d_0 = 6$, dyadic anatomy cell partition `N_star_eq_sum_cellTriples`, and base-inequality soundness `baseRows60_sound`.
-- `AbcElem916/DisjunctionHelpers.lean`, `AbcElem916/SplitLattice.lean`, `AbcElem916/Disjunctions.lean` — Soundness of all three elementary disjunction families: `cl_sound` (Theorem 3.3), `diffcl_sound` (Theorem 3.5), `qcoll_sound` (Theorem 3.6, both `ap` and `ac`), and master dispatcher `splitBranches60_sound`.
+- `AbcElem916/DisjunctionHelpers.lean`, `AbcElem916/SplitLattice.lean`, `AbcElem916/Disjunctions.lean` — Soundness of all three elementary disjunction families: `cl_sound` (Theorem 3.3), `diffcl_sound` (Theorem 3.4), `qcoll_sound` (Theorem 3.5, both `ap` and `ac`), and master dispatcher `splitBranches60_sound`.
 - `AbcElem916/CertSpec.lean`, `AbcElem916/CertSoundness.lean`, `AbcElem916/Tree/Part00..62.lean`, `AbcElem916/Tree/Root.lean` — Cleared-integer dual certificate checker, pure kernel verification (`by decide`, zero `native_decide`) of all `8,569` dual leaves (`Tree.rootTree_valid`), and proof-tree sensitivity soundness `checkCertNode_sound` (Theorem 4.1).
 - `AbcElem916/MainTheorem.lean` & `AxiomAudit.lean` — Proves `AbcElem916.abc_N_star_bound_9_16`, `AbcElem916.abc_N_one_bound_9_16`, and `AbcElem916.abc_exceptional_set_9_16`:
   ```lean
@@ -71,11 +71,11 @@ python3 elementary_9_16/src/build_lean_limited.py
 ```
 Prints `AxiomAudit PASSED: all 28 declarations depend strictly on [propext, Classical.choice, Quot.sound].`
 
-### 1. Independently verify the 3-disjunction $9/16$ certificate and all 5 ablations (Python 3 stdlib only, zero floats)
+### 1. Independently verify the 3-disjunction $9/16$ certificate and all 5 ablations (`~29 s` with `--self-test`, `~7 s` without; Python 3 stdlib only, zero floats)
 ```bash
 python3 elementary_9_16/src/verify_9_16.py --self-test
 ```
-Reconstructs all 30 base rows and all 3 retained disjunction families from scratch using `fractions.Fraction`, rejects `gon` and all pruned/Tier-2 rules, verifies all `8,569` dual leaves, checks all three $9/16$ sharpness witnesses, verifies `MANIFEST.sha256` and all 5 ablation certificates in `elem_9_16_ablations.json` (`16,013` ablation dual leaves + `7,414` ablation primal checks), and passes `7` positive controls plus `38/38` reason-checked adversarial corruption tests.
+Reconstructs all 30 base rows and all 3 retained disjunction families from scratch using `fractions.Fraction`, `math.gcd`, and `math.isqrt`, rejects `gon` and all pruned/Tier-2 rules, verifies all `8,569` dual leaves, checks all three $9/16$ sharpness witnesses, verifies `MANIFEST.sha256` and all 5 ablation certificates in `elem_9_16_ablations.json` (`16,013` ablation dual leaves + `7,414` ablation primal checks), and passes `7` positive controls plus `38/38` reason-checked adversarial corruption tests.
 
 ### 2. Run the empirical exact-integer lemma audit (zero Fourier integrals)
 ```bash

@@ -776,7 +776,7 @@ def verify_certificate(
 
 def verify_sharpness_witnesses(cfg: Dict[str, Any]) -> Tuple[int, int]:
     """Verify both the symmetric zero-tail 9/16 witness and the archimedean-compatible
-    (sigma_b = sigma_c = 1, bV <= cV) 9/16 witness cited in Section 4.3."""
+    (sigma_b = sigma_c = 1, bV <= cV) 9/16 witness cited in Section 4.2."""
     names, idx = build_variable_layout(cfg["d0"])
     base_rows = reconstruct_base_rows(cfg, idx, len(names))
     sym_primal = {

@@ -7,6 +7,7 @@
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{etoolbox}
+\usepackage{cite}
 \usepackage[hidelinks]{hyperref}
 
 \makeatletter
@@ -20,7 +21,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 
 \theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remark}{Remark}
 
 \DeclareMathOperator{\rad}{rad}
 \newcommand{\Z}{\mathbb{Z}}
@@ -31,7 +32,7 @@
 \title[An Elementary $9/16$ Bound for the $abc$ Exceptional Set]{An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture}
 
 \author{Bradley Arthur Taylor}
-\date{November 28, 2026}
+\date{November 29, 2026}
 
 \begin{document}
 
@@ -40,25 +41,25 @@ Let $N_\lambda(X)$ count coprime positive integer triples $a+b=c \le X$ with $\r
 \[
   N_\lambda(X) \le N_1(X) \ll_\eps X^{9/16 + \eps} \qquad (9/16 = 0.5625),
 \]
-using only finite-set combinatorics, divisor bounds, congruences, and two-dimensional lattices—with zero determinant-method inputs (Bombieri--Pila or Salberger), zero Weyl-sum bounds (Hua's lemma), zero Dirichlet character sums, and zero polynomial-root lattice reductions (Coppersmith's method). At $\lambda = 1$, this improves R.~Zhang's $7/12$ bound by $1/48$; for fixed $\lambda < 1$, it improves the $3/5$ bound of Bernert, Browning, Lichtman, and Ter\"av\"ainen by $3/80$ while holding uniformly up to $\lambda = 1$. Working directly at prime-multiplicity cutoff $d_0 = 6$ with exact dyadic tail pinning, the proof combines a finite-set Cauchy--Schwarz formulation of prime-saving fourth-moment additive energy (\textsf{L442}) with just three elementary disjunction families: self-thinning two-dimensional congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}) and unthinned cofactor-divisor collisions (\textsf{qcoll}). Starting from the definitions of $\rad(n)$, coprime $abc$ triples, and $N_\lambda(X)$, all analytic lemmas and all $8{,}569$ dual leaves of the exact rational proof tree are verified in Lean~4 and Mathlib (\texttt{decide}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms) as well as by a standalone zero-float Python~3 standard-library checker, which also verifies primal and dual certificates showing that every retained ingredient is strictly needed to reach $9/16$.
+using only finite-set combinatorics, divisor bounds, congruences, and two-dimensional lattices—with zero determinant-method inputs (Bombieri--Pila or Salberger), zero Weyl-sum bounds (Hua's lemma), zero Dirichlet character sums, and zero polynomial-root lattice reductions (Coppersmith's method). At $\lambda = 1$, this improves R.~Zhang's $7/12$ bound by $1/48$; for fixed $\lambda < 1$, it improves the $3/5$ bound of Bernert, Browning, Lichtman, and Ter\"av\"ainen by $3/80$ while holding uniformly up to $\lambda = 1$. Working directly at prime-multiplicity cutoff $d_0 = 6$ with exact dyadic tail pinning, the proof combines a finite-set Cauchy--Schwarz formulation of prime-saving fourth-moment additive energy (\textsf{L442}) with just three elementary disjunction families: self-thinning two-dimensional congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}) and unthinned cofactor-divisor collisions (\textsf{qcoll}). Starting from the definitions of $\rad(n)$, coprime $abc$ triples, and $N_\lambda(X)$, all analytic lemmas and all $8{,}569$ dual leaves of the exact rational proof tree are verified in Lean~4 and Mathlib (\texttt{decide}, zero \texttt{sorry}, zero \path{native_decide}, zero custom axioms) as well as by a standalone zero-float Python~3 standard-library checker, which also verifies primal and dual certificates showing that every retained ingredient is strictly needed to reach $9/16$.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction and main result}\label{sec:intro}
 
-The $abc$ conjecture of Masser~\cite{Masser1985} and Oesterl\'e~\cite{Oesterle1988} predicts that for every $\lambda < 1$, there are only finitely many triples $(a,b,c) \in \Z_{>0}^3$ satisfying $a+b=c$, $\gcd(a,b,c)=1$, and $\rad(abc) < c^\lambda$, where $\rad(n) := \prod_{p \mid n} p$ denotes the squarefree kernel of $n$. Unconditional pointwise lower bounds on $\rad(abc)$ remain subexponential~\cite{StewartYu2001,Pasten2024}, motivating quantitative upper bounds on the \emph{exceptional set}
+The $abc$ conjecture of Masser~\cite{Masser1985} and Oesterl\'e~\cite{Oesterle1988} predicts that for every $\lambda < 1$, there are only finitely many triples $(a,b,c) \in \Z_{>0}^3$ satisfying $a+b=c$, $\gcd(a,b,c)=1$, and $\rad(abc) < c^\lambda$, where $\rad(n) := \prod_{p \mid n} p$ denotes the squarefree kernel of $n$. Unconditional pointwise upper bounds on $c$ in terms of $\rad(abc)$ remain subexponential~\cite{Pasten2024,StewartYu2001}, motivating quantitative upper bounds on the \emph{exceptional set}
 \begin{equation}\label{eq:Nlam}
   N_\lambda(X) := \#\bigl\{(a,b,c) \in \Z_{>0}^3 : a+b=c,\; \gcd(a,b,c)=1,\; c \le X,\; \rad(abc) < c^\lambda\bigr\}.
 \end{equation}
 For $0 < \lambda \le 1$, the inclusion $N_\lambda(X) \le N_1(X)$ reduces uniform bounds over $0 < \lambda \le 1$ to bounding the single endpoint count $N_1(X)$ of coprime triples $a+b=c \le X$ with $\rad(abc) < c$.
 
-De~Bruijn's radical-counting estimate~\cite{deBruijn1962} (see also~\cite{Lichtman2025}) gives $N_1(X) \ll_\eps X^{2/3+\eps}$. Browning, Lichtman, and Ter\"av\"ainen—later joined by Bernert~\cite{BLTv1_2024,BLT2026,Bernert2025,Li2025}—broke the $2/3$ barrier by decomposing $a,b,c$ according to prime multiplicities and combining Fourier moments with geometry of numbers (and, in~\cite{BLTv1_2024}, Thue and determinant-method curve bounds), establishing in~\cite[Theorems~1.2 and~1.3]{BLT2026} that
+De~Bruijn's radical-counting estimate~\cite{deBruijn1962} (see also~\cite{Lichtman2025}) gives $N_1(X) \ll_\eps X^{2/3+\eps}$. Browning, Lichtman, and Ter\"av\"ainen—later joined by Bernert~\cite{Bernert2025,BLT2026,BLTv1_2024} (with an intermediate optimization by R.~Li~\cite{Li2025})—broke the $2/3$ barrier by decomposing $a,b,c$ according to prime multiplicities and combining Fourier moments with geometry of numbers (and, in~\cite{BLTv1_2024}, Thue and determinant-method curve bounds), establishing in~\cite[Theorems~1.2 and~1.3]{BLT2026} that
 \[
   N_\lambda(X) \ll_\eps X^{\frac{23\lambda+3}{40}+\eps} \quad (0 < \lambda \le 2), \qquad
   N_\lambda(X) \ll_{\eps,\lambda} X^{3/5+\eps} \quad (0 < \lambda < 1).
 \]
-Subsequent 2026 preprints pushed below $3/5$: H.~Li~\cite{HongminLi2026} obtained $59969/100033 \approx 0.59949$ for fixed $\lambda < 1$, C.~Zeng~\cite{Zeng2026} obtained $11680007/20000012 \approx 0.58400$ uniformly for $0 < \lambda \le 1$, and R.~Zhang~\cite{Zhang2026} obtained $7/12 \approx 0.58333$ uniformly for $0 < \lambda \le 1$.
+Three 2026 preprints establish bounds below $3/5$ uniformly for $0 < \lambda \le 1$ (listed by exponent): H.~Li~\cite{HongminLi2026} ($59969/100033 \approx 0.59949$), C.~Zeng~\cite{Zeng2026} ($11680007/20000012 \approx 0.58400$), and R.~Zhang~\cite{Zhang2026} ($7/12 \approx 0.58333$).
 
 In this paper we give a short, self-contained, purely elementary—and end-to-end Lean~4 formalized—proof of the uniform exponent $9/16$.
 
@@ -78,7 +79,7 @@ Theorem~\ref{thm:main} improves Zhang's uniform bound $7/12$~\cite{Zhang2026} by
 
 \begin{table}[ht]
 \centering
-\caption{Unconditional upper bounds $N_\lambda(X) \ll X^{\delta+\eps}$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de~Bruijn, Zeng, Zhang, Theorem~\ref{thm:main}, and~\cite{Taylor2026TwoTier}).}
+\caption{Unconditional upper bounds $N_\lambda(X) \ll X^{\delta+\eps}$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de~Bruijn, H.~Li, Zeng, Zhang, Theorem~\ref{thm:main}, and~\cite{Taylor2026TwoTier}).}
 \label{tab:history}
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
@@ -107,16 +108,19 @@ In the companion preprint~\cite{Taylor2026TwoTier}, Theorem~\ref{thm:main} appea
 None of those auxiliary mechanisms is needed for $9/16$, nor is a separate three-letter geometry-of-numbers rule needed once degree-one congruence lattices are retained. Removing all redundant rules leaves a minimal elementary core at prime-multiplicity cutoff $d_0 = 6$:
 \begin{enumerate}[label=(\arabic*),itemsep=2pt]
 \item \emph{Finite-set additive energy (\textsf{L442}, Proposition~\ref{prop:l442}):} Both the prime-saving fourth-moment inequality and the asymmetric $(4,4,2)$ bound are proved directly on finite integer sets by two applications of Cauchy--Schwarz, with zero exponential sums or circle integrals.
-\item \emph{Self-thinning congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}, Theorems~\ref{thm:stcl} and~\ref{thm:diffcl}):} Chinese Remainder Theorem root bounds combined with Lagrange--Gauss basis reduction for primitive points in sheared two-dimensional parallelograms, applied both to $(X_1, X_2)$ (whose $k = 1$ case directly subsumes Heath-Brown's primitive linear-lattice bound \textsf{GoN}; Remark~\ref{rem:gon_subsumed}) and to power-difference vectors $(x_1^s - x_2^s, y_1^d - y_2^d)$.
-\item \emph{Unthinned cofactor-divisor collisions (\textsf{qcoll}, Theorem~\ref{thm:qcoll}):} Grouping triples by $(r_i, j)$ where $i = r_i x^p$, exploiting congruences $k_1 \equiv k_2 \pmod Q$ modulo divisors $Q \mid r_i$ using only one-dimensional progressions and axis-aligned two-dimensional boxes.
+\item \emph{Self-thinning congruence and difference lattices (\textsf{stCL} and \textsf{diffCL}, Theorems~\ref{thm:stcl} and~\ref{thm:diffcl}):} Chinese Remainder Theorem root bounds combined with Lagrange--Gauss basis reduction for primitive points in sheared two-dimensional parallelograms, applied both to equal-degree power factors (whose $k = 1$ case directly subsumes the primitive linear-lattice bound \textsf{GoN} of~\cite[Proposition~4.1]{BLT2026}; Remark~\ref{rem:gon_subsumed}) and to inhomogeneous power-difference pairs.
+\item \emph{Unthinned cofactor-divisor collisions (\textsf{qcoll}, Theorem~\ref{thm:qcoll}):} Grouping triples by $(\rho_i, j)$ where $i = \rho_i x^p$, exploiting congruences $k_1 \equiv k_2 \pmod Q$ modulo divisors $Q \mid \rho_i$ using only one-dimensional progressions and axis-aligned two-dimensional boxes.
 \end{enumerate}
-An $8{,}569$-leaf exact rational dual proof tree with zero Farkas leaves certifies $D \le 9/16$ across all anatomy cells (Section~\ref{sec:reduction}), and independently checked primal and dual ablation certificates confirm that dropping any retained ingredient strictly degrades the bound above $9/16$. Because every step reduces to finite-set counting, two-dimensional lattices, and a uniform rational dot-product check at the leaves, we formalize the entire proof of Theorem~\ref{thm:main} end-to-end in Lean~4 and Mathlib (Section~\ref{subsec:lean}), depending solely on Lean's three standard foundational axioms.
+An $8{,}569$-leaf exact rational dual proof tree with zero Farkas leaves certifies $D \le 9/16$ across all anatomy cells (Section~\ref{sec:reduction}), and independently checked primal and dual ablation certificates confirm that dropping any retained ingredient strictly degrades the bound above $9/16$. Because every step reduces to finite-set counting, two-dimensional lattices, and a uniform rational dot-product check at the leaves—avoiding exponential sums, Thue equations, and determinant-method geometry (cf.\ the ongoing Lean~4 formalization of the $33/50$ bound of~\cite{BLTv1_2024} by Lichtman and Mehta~\cite{LichtmanMehtaLean})—we formalize the entire proof of Theorem~\ref{thm:main} end-to-end in Lean~4 and Mathlib (Section~\ref{subsec:lean}), depending solely on Lean's three standard foundational axioms.
 
 \section{Fixed-cutoff anatomy and combinatorial additive energy}\label{sec:anatomy}
 
 Define the dyadic-$c$ shell count
 \begin{equation}\label{eq:Nstar}
-  N^*(X) := \#\bigl\{(a,b,c) \in \Z_{>0}^3 : a+b=c,\; \gcd(a,b,c)=1,\; a < b,\; X/2 < c \le X,\; \rad(abc) \le X\bigr\}.
+\begin{aligned}
+  N^*(X) := \#\bigl\{(a,b,c) \in \Z_{>0}^3 :\; &a+b=c,\; \gcd(a,b,c)=1,\; a < b, \\
+  &X/2 < c \le X,\; \rad(abc) \le X\bigr\}.
+\end{aligned}
 \end{equation}
 
 \begin{lemma}[Dyadic reduction]\label{lem:dyadic}
@@ -124,7 +128,7 @@ For every $X \ge 1$,
 \[
   N_1(X) \le 2 \sum_{\substack{k \ge 0 \\ 2^{-k} X \ge 1}} N^*(2^{-k} X).
 \]
-In particular, if $N^*(Y) \ll_\eps Y^{\delta+\eps}$ holds for every $\eps > 0$ and all $Y \ge 1$, then $N_1(X) \ll_\eps X^{\delta+\eps}$ holds for every $\eps > 0$ and all $X \ge 1$.
+In particular, if $\delta \ge 0$ and $N^*(Y) \ll_\eps Y^{\delta+\eps}$ holds for every $\eps > 0$ and all $Y \ge 1$, then $N_1(X) \ll_\eps X^{\delta+\eps}$ holds for every $\eps > 0$ and all $X \ge 1$.
 \end{lemma}
 \begin{proof}
 For coprime $a+b=c$, equality $a=b$ forces $(a,b,c)=(1,1,2)$, where $\rad(abc) = 2 \not< 2$. Thus every triple in $N_1(X)$ satisfies $a \neq b$; ordering $a < b$ loses a factor of $2$, and on each dyadic shell $Y_k/2 < c \le Y_k$ ($Y_k := 2^{-k} X \ge 1$) the condition $\rad(abc) < c$ implies $\rad(abc) \le Y_k$. Summing $\ll_\eps Y_k^{\delta+\eps/2} \le X^{\delta+\eps/2}$ over the $\le \log_2 X + 2 \ll_\eps X^{\eps/2}$ shells yields $N_1(X) \ll_\eps X^{\delta+\eps}$.
@@ -141,10 +145,10 @@ Assume $X \ge 16$ and $R \le X$, and write $n = \prod_{p \mid R} p^{e_p} \le X$.
 \end{proof}
 
 \subsection{Direct fixed-\texorpdfstring{$d_0$}{d0} decomposition}
-Fix an integer cutoff $d_0 \ge 4$ ($d_0 = 6$ in Theorem~\ref{thm:main}) and $X \ge 3$. Every integer $n \in [1, X]$ factors uniquely into pairwise coprime blocks as
+Fix an integer cutoff $d_0 \ge 4$ ($d_0 = 6$ in Theorem~\ref{thm:main}) and $X \ge 3$. Every integer $n \in [1, X]$ factors uniquely into pairwise coprime blocks, with each $u_i(n)$ squarefree, as
 \begin{equation}\label{eq:decomp}
-  n = n_{\mathrm{tail}} \prod_{i=1}^{d_0} u_i(n)^i, \qquad
-  u_i(n) := \prod_{\substack{p \mid n \\ v_p(n) = i}} p \quad\text{(squarefree)}, \qquad
+  n = n_{\mathrm{tail}} \prod_{i=1}^{d_0} u_i(n)^i, \quad
+  u_i(n) := \prod_{\substack{p \mid n \\ v_p(n) = i}} p, \quad
   n_{\mathrm{tail}} := \prod_{\substack{p \mid n \\ v_p(n) \ge d_0 + 1}} p^{v_p(n)}.
 \end{equation}
 Partition the triples counted by $N^*(X)$ into $O_{d_0}((\log X)^{3d_0+6})$ dyadic \emph{anatomy cells} by pinning, for each $n \in \{a,b,c\}$:
@@ -179,9 +183,11 @@ Let $N_{\mathrm{cell}}$ denote the number of triples in a fixed non-empty cell, 
 \subsection{Discrete additive energy and combinatorial \textsf{L442}}
 For any finite set $\mathcal{S} \subset \Z$, define its discrete additive energy
 \begin{equation}\label{eq:energy_def}
-  E_+(\mathcal{S}) := \#\bigl\{(m_1,m_2,m_3,m_4) \in \mathcal{S}^4 : m_1 + m_2 = m_3 + m_4\bigr\}
-  = \sum_{s \in \Z} r_{\mathcal{S}+\mathcal{S}}(s)^2
-  = \sum_{d \in \Z} r_{\mathcal{S}-\mathcal{S}}(d)^2,
+\begin{aligned}
+  E_+(\mathcal{S}) &:= \#\bigl\{(m_1,m_2,m_3,m_4) \in \mathcal{S}^4 : m_1 + m_2 = m_3 + m_4\bigr\} \\
+  &= \sum_{s \in \Z} r_{\mathcal{S}+\mathcal{S}}(s)^2
+   = \sum_{d \in \Z} r_{\mathcal{S}-\mathcal{S}}(d)^2,
+\end{aligned}
 \end{equation}
 where $r_{\mathcal{S}\pm\mathcal{S}}(u) := \#\{(m_1,m_2) \in \mathcal{S}^2 : m_1 \pm m_2 = u\}$, using the bijection $m_1 + m_2 = m_3 + m_4 \iff m_1 - m_3 = m_4 - m_2$. On each non-empty cell, define the \emph{empirical additive-energy saving}
 \begin{equation}\label{eq:F_def}
@@ -206,12 +212,12 @@ On every non-empty anatomy cell of $N^*(X)$, for every $\eta > 0$:
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-For~(i), factor each $m \in \mathcal{N}_n$ uniquely as $m = r x^p$ where $x := \prod_{p \mid i \le d_0} u_i(m)^{i/p}$ and $r := m/x^p$. Let $\mathcal{R}_n$ be the set of cofactors $r$ occurring in $\mathcal{N}_n$ and let $\mathcal{X}_n(r) := \{x : r x^p \in \mathcal{N}_n\}$, so $|\mathcal{R}_n| \ll_{d_0,\eta} X^{n_V - \sum_{p \mid i} n_i + \eta}$ by Lemma~\ref{lem:fixed_rad}. For each $r \in \mathcal{R}_n$ and $s \in \Z$, set $g_r(s) := \#\{(x, m') \in \mathcal{X}_n(r) \times \mathcal{N}_n : r x^p + m' = s\}$. Because $m \mapsto (r, x)$ is injective on $\mathcal{N}_n$, we have $r_{\mathcal{N}_n + \mathcal{N}_n}(s) = \sum_{r \in \mathcal{R}_n} g_r(s)$ for every $s \in \Z$. Applying Cauchy--Schwarz over $r \in \mathcal{R}_n$ and summing over $s \in \Z$ gives
-\[
-  E_+(\mathcal{N}_n) \le |\mathcal{R}_n| \sum_{r \in \mathcal{R}_n} \sum_{s \in \Z} g_r(s)^2
-  = |\mathcal{R}_n| \cdot \#\bigl\{(r,x_1,x_2,m',m'') : r(x_1^p - x_2^p) = m'' - m'\bigr\}.
-\]
-Diagonal quadruples ($x_1 = x_2$) force $m' = m''$ and contribute $|\mathcal{N}_n|^2$. Off-diagonal quadruples ($x_1 \neq x_2$) have $m' \neq m''$ ($< |\mathcal{N}_n|^2$ choices); applying the divisor bound with exponent $\eta/2$, the nonzero integer $|m'' - m'| \le X$ has $O_\eta(X^{\eta/2})$ divisors $r$, and $|m'' - m'|/r$ has $O_\eta(X^{\eta/2})$ divisors $h := |x_1 - x_2| \ge 1$. Since $t \mapsto (t+h)^p - t^p$ is strictly increasing on $t > 0$ for $p \ge 2$, $(r, h, m'' - m')$ uniquely determines $(x_1, x_2)$. Hence $E_+(\mathcal{N}_n) \ll_{d_0,\eta} X^{3 n_V - \sum_{p \mid i} n_i + 4\eta}$, proving~\eqref{eq:fourier_p} via~\eqref{eq:F_def}.
+For~(i), associate to each $m \in \mathcal{N}_n$ the pair $(\rho(m), x(m))$ with $x(m) := \prod_{p \mid i \le d_0} u_i(m)^{i/p}$ and $\rho(m) := m/x(m)^p$, so $m = \rho(m) x(m)^p$ and $m \mapsto (\rho(m), x(m))$ is injective on $\mathcal{N}_n$. Set $\mathcal{R}_n := \{\rho(m) : m \in \mathcal{N}_n\}$ (so $|\mathcal{R}_n| \ll_{d_0,\eta} X^{n_V - \sum_{p \mid i} n_i + \eta}$ by Lemma~\ref{lem:fixed_rad}) and $\mathcal{X}_n(\rho) := \{x(m) : m \in \mathcal{N}_n,\; \rho(m) = \rho\}$ for $\rho \in \mathcal{R}_n$, whence $\sum_{\rho \in \mathcal{R}_n} |\mathcal{X}_n(\rho)| = |\mathcal{N}_n|$. For each $\rho \in \mathcal{R}_n$ and $s \in \Z$, set $g_\rho(s) := \#\{(x, m') \in \mathcal{X}_n(\rho) \times \mathcal{N}_n : \rho x^p + m' = s\}$. Injectivity of $m \mapsto (\rho(m), x(m))$ gives $r_{\mathcal{N}_n + \mathcal{N}_n}(s) = \sum_{\rho \in \mathcal{R}_n} g_\rho(s)$ for every $s \in \Z$. Applying Cauchy--Schwarz over $\rho \in \mathcal{R}_n$ and summing over $s \in \Z$ gives
+\begin{align*}
+  E_+(\mathcal{N}_n) &\le |\mathcal{R}_n| \sum_{\rho \in \mathcal{R}_n} \sum_{s \in \Z} g_\rho(s)^2 \\
+  &= |\mathcal{R}_n| \sum_{\rho \in \mathcal{R}_n} \#\bigl\{(x_1,x_2,m',m'') \in \mathcal{X}_n(\rho)^2 \times \mathcal{N}_n^2 : \rho(x_1^p - x_2^p) = m'' - m'\bigr\}.
+\end{align*}
+Diagonal quadruples ($x_1 = x_2$) force $m' = m''$ and contribute $\sum_{\rho \in \mathcal{R}_n} |\mathcal{X}_n(\rho)| \cdot |\mathcal{N}_n| = |\mathcal{N}_n|^2$. Off-diagonal quadruples ($x_1 \neq x_2$) have $m' \neq m''$ ($< |\mathcal{N}_n|^2$ choices); applying the divisor bound with exponent $\eta/2$, the nonzero integer $|m'' - m'| \le X$ has $O_\eta(X^{\eta/2})$ divisors $\rho$, and $|m'' - m'|/\rho$ has $O_\eta(X^{\eta/2})$ divisors $h := |x_1 - x_2| \ge 1$. Since $t \mapsto (t+h)^p - t^p$ is strictly increasing on $t > 0$ for $p \ge 2$, $(\rho, h, m'' - m')$ uniquely determines $(x_1, x_2)$. Hence $E_+(\mathcal{N}_n) \ll_{d_0,\eta} X^{3 n_V - \sum_{p \mid i} n_i + 4\eta}$, proving~\eqref{eq:fourier_p} via~\eqref{eq:F_def}.
 
 For~(ii), fix signs $\epsilon_i, \epsilon_j \in \{\pm 1\}$ so that $a+b=c$ reads $\epsilon_i m_i + \epsilon_j m_j = m_k$, and for $u \in \Z$ set $f(u) := \#\{(m_i,m_j) \in \mathcal{N}_i \times \mathcal{N}_j : \epsilon_i m_i + \epsilon_j m_j = u\}$. Every cell triple contributes to $\sum_{u \in \mathcal{N}_k} f(u)$, so Cauchy--Schwarz over $u \in \mathcal{N}_k$ gives
 \[
@@ -226,32 +232,32 @@ Squaring the previous bound gives $N_{\mathrm{cell}}^4 \le |\mathcal{N}_k|^2 E_+
 
 \section{Congruence lattices, difference lattices, and cofactor collisions}\label{sec:disjunctions}
 
-For any letter $n \in \{a,b,c\}$ and subset $J \subseteq \{1,\dots,d_0,r\}$, denote its radical mass and log-size by
+For any letter $n \in \{a,b,c\}$ and subset $J \subseteq \{1,\dots,d_0,r\}$, define
 \begin{equation}\label{eq:MJ_SJ}
   M_n(J) := \sum_{i \in J \cap \{1,\dots,d_0\}} n_i + \mathbf{1}_{r \in J} n_r, \qquad
   S_n(J) := \sum_{i \in J \cap \{1,\dots,d_0\}} i n_i + \mathbf{1}_{r \in J}(n_r + W_n).
 \end{equation}
-We begin with the two elementary lattice and congruence lemmas underlying all three disjunction families.
+We begin with the two elementary lattice and congruence lemmas used across the three disjunctions.
 
 \begin{lemma}[CRT $k$-th root bound]\label{lem:crt}
-For every integer $k \ge 1$, every modulus $Q \ge 1$, and every $r \in \Z$ with $\gcd(r,Q) = 1$,
+For every integer $k \ge 1$, every modulus $Q \ge 1$, and every $c_0 \in \Z$ with $\gcd(c_0,Q) = 1$,
 \[
-  \#\bigl\{t \in (\Z/Q\Z)^\times : t^k \equiv r \pmod Q\bigr\} \le 2 k^{\omega(Q)} \ll_{k,\eta} Q^\eta.
+  \#\bigl\{t \in (\Z/Q\Z)^\times : t^k \equiv c_0 \pmod Q\bigr\} \le (2k)^{\omega(Q)} \ll_{k,\eta} Q^\eta.
 \]
 \end{lemma}
 \begin{proof}
-By the Chinese Remainder Theorem, multiply the kernel sizes of $t \mapsto t^k$ on $(\Z/p^{e_p}\Z)^\times$: at most $k$ for odd primes $p$ (cyclic unit group) and at most $2k$ for $p = 2$. Since $\omega(Q) = O(\log Q / \log\log Q)$, $2 k^{\omega(Q)} \ll_{k,\eta} Q^\eta$.
+For $Q = 1$, $|(\Z/1\Z)^\times| = 1 = (2k)^0$. For $Q \ge 2$, the Chinese Remainder Theorem multiplies the kernel sizes of $t \mapsto t^k$ on $(\Z/p^{e_p}\Z)^\times$: at most $k \le 2k$ for odd primes $p$ (cyclic unit group) and at most $2k$ for $p = 2$, giving $\le (2k)^{\omega(Q)}$. Since $\omega(Q) = O(\log Q / \log\log Q)$, $(2k)^{\omega(Q)} \ll_{k,\eta} Q^\eta$.
 \end{proof}
 
 \begin{lemma}[Primitive lattice points in sheared parallelograms]\label{lem:lg}
 Let $\Lambda \subseteq \Z^2$ be a rank-$2$ lattice of determinant $Q \ge 1$, let $\theta \in \R$, and let $H_1, H_2 > 0$. The number of primitive positive lattice points $(x,y) \in \Lambda \cap \Z_{>0}^2$ satisfying $\gcd(x,y)=1$, $|x - \theta y| \le H_1$, and $y \le H_2$ is at most $1 + 36 H_1 H_2 / Q$.
 \end{lemma}
 \begin{proof}
-Under $T(x,y) := ((x-\theta y)/H_1,\, y/H_2)$, the image lattice $\tilde{\Lambda} := T(\Lambda)$ has covolume $Q/(H_1 H_2)$, and every admissible primitive point maps to a primitive vector $\mathbf{u} \in \tilde{\Lambda}$ with $\|\mathbf{u}\|_2 \le \sqrt{2}$. Let $(\mathbf{f}_1, \mathbf{f}_2)$ be a Lagrange--Gauss reduced basis of $\tilde{\Lambda}$ ($\|\mathbf{f}_1\|_2 \le \|\mathbf{f}_2\|_2$ and $|\langle \mathbf{f}_1, \mathbf{f}_2\rangle| \le \frac{1}{2}\|\mathbf{f}_1\|_2^2$). Writing $\mathbf{u} = s \mathbf{f}_1 + r \mathbf{f}_2$ gives $\|\mathbf{u}\|_2^2 \ge \frac{3}{4} s^2 \|\mathbf{f}_1\|_2^2$ and $\|\mathbf{u}\|_2^2 \ge \frac{3}{4} r^2 \|\mathbf{f}_2\|_2^2$, whence $|s|\|\mathbf{f}_1\|_2 \le 2$ and $|r|\|\mathbf{f}_2\|_2 \le 2$. If $\|\mathbf{f}_2\|_2 > 2$, then $r = 0$, leaving at most one primitive positive point ($\pm\mathbf{f}_1$). If $\|\mathbf{f}_2\|_2 \le 2$, Hadamard's inequality $\|\mathbf{f}_1\|_2 \|\mathbf{f}_2\|_2 \ge Q/(H_1 H_2)$ bounds the number of $(s,r) \in \Z^2$ by $(4/\|\mathbf{f}_1\|_2 + 1)(4/\|\mathbf{f}_2\|_2 + 1) \le 36/(\|\mathbf{f}_1\|_2\|\mathbf{f}_2\|_2) \le 36 H_1 H_2 / Q$.
+Under $T(x,y) := ((x-\theta y)/H_1,\, y/H_2)$, the image lattice $\tilde{\Lambda} := T(\Lambda)$ has covolume $Q/(H_1 H_2)$, and every admissible primitive point maps to a primitive vector $\mathbf{u} \in \tilde{\Lambda}$ with $\|\mathbf{u}\|_2 \le \sqrt{2}$. Let $(\mathbf{f}_1, \mathbf{f}_2)$ be a Lagrange--Gauss reduced basis of $\tilde{\Lambda}$ ($\|\mathbf{f}_1\|_2 \le \|\mathbf{f}_2\|_2$ and $|\langle \mathbf{f}_1, \mathbf{f}_2\rangle| \le \frac{1}{2}\|\mathbf{f}_1\|_2^2$). Writing $\mathbf{u} = \alpha_1 \mathbf{f}_1 + \alpha_2 \mathbf{f}_2$ gives $\|\mathbf{u}\|_2^2 \ge \frac{3}{4} \alpha_1^2 \|\mathbf{f}_1\|_2^2$ and $\|\mathbf{u}\|_2^2 \ge \frac{3}{4} \alpha_2^2 \|\mathbf{f}_2\|_2^2$, whence $|\alpha_1|\|\mathbf{f}_1\|_2 \le 2$ and $|\alpha_2|\|\mathbf{f}_2\|_2 \le 2$. If $\|\mathbf{f}_2\|_2 > 2$, then $\alpha_2 = 0$, leaving at most one primitive positive point ($\pm\mathbf{f}_1$). If $\|\mathbf{f}_2\|_2 \le 2$, Hadamard's inequality $\|\mathbf{f}_1\|_2 \|\mathbf{f}_2\|_2 \ge Q/(H_1 H_2)$ bounds the number of $(\alpha_1,\alpha_2) \in \Z^2$ by $(4/\|\mathbf{f}_1\|_2 + 1)(4/\|\mathbf{f}_2\|_2 + 1) \le 36/(\|\mathbf{f}_1\|_2\|\mathbf{f}_2\|_2) \le 36 H_1 H_2 / Q$.
 \end{proof}
 
 \begin{theorem}[Self-thinning congruence-lattice disjunction \textsf{stCL}]\label{thm:stcl}
-Fix a target letter $\tau \in \{a,b,c\}$ with $\{l_1,l_2\} = \{a,b,c\}\setminus\{\tau\}$, a divisor subset $J_\tau \subseteq \{1,\dots,d_0,r\}$, an integer $k \in \{1,\dots,d_0\}$, and subsets $E_1, E_2$ ($E_1 \cup E_2 \neq \emptyset$) of $\{1,\dots,d_0,r\}$ when $k=1$ or of $\{h \le d_0 : k \mid h\}$ when $k \ge 2$. Set $M_j := M_{l_j}(E_j)$ and $S_j := S_{l_j}(E_j)$ ($j=1,2$). On every non-empty cell of $N^*(X)$, up to $O_{d_0,\eta}(\eta + \eta_0(X))$, at least one of the two inequalities holds:
+Fix a target letter $\tau \in \{a,b,c\}$ with $\{l_1,l_2\} = \{a,b,c\}\setminus\{\tau\}$, a divisor subset $J_\tau \subseteq \{1,\dots,d_0,r\}$, an integer $k \in \{1,\dots,d_0\}$, and subsets $E_1, E_2$ ($E_1 \cup E_2 \neq \emptyset$) of $\{1,\dots,d_0,r\}$ when $k=1$ or of $\{h \le d_0 : k \mid h\}$ when $k \ge 2$. Set $M_j := M_{l_j}(E_j)$ and $S_j := S_{l_j}(E_j)$ ($j=1,2$). On every non-empty cell of $N^*(X)$, up to an additive error $O_{d_0}(\eta) + O_{d_0,\eta}(1/\log X)$, at least one of the two inequalities holds:
 \begin{equation}\label{eq:stcl_disj}
 \begin{aligned}
   D - (l_1)_V - (l_2)_V + M_1 + M_2 - M_\tau(J_\tau) &\le 0, \\
@@ -262,15 +268,15 @@ Fix a target letter $\tau \in \{a,b,c\}$ with $\{l_1,l_2\} = \{a,b,c\}\setminus\
 \begin{proof}
 Set $Q := \tau_{\mathrm{tail}}^{\mathbf{1}_{r \in J_\tau}} \prod_{i \in J_\tau \cap \{1,\dots,d_0\}} u_i(\tau)^i \asymp X^{S_\tau(J_\tau)}$ and factor $l_j = \kappa_j X_j^k$ ($j=1,2$) where $X_j \asymp B_j := X^{S_j/k}$ collects the blocks in $E_j$ (taking $X_j = 1, B_j = 1$ if $E_j = \emptyset$). Freezing $(Q, \kappa_1, \kappa_2)$ costs $O_{d_0,\eta}(X^{(l_1)_V - M_1 + (l_2)_V - M_2 + M_\tau(J_\tau) + 3\eta})$ by Lemma~\ref{lem:fixed_rad}. By coprimality of $(a,b,c)$, $\gcd(X_1, X_2) = 1$, $\gcd(\kappa_1\kappa_2 X_1 X_2, Q) = 1$, and $\kappa_1 X_1^k \pm \kappa_2 X_2^k \equiv 0 \pmod Q$. By Lemma~\ref{lem:crt}, $X_1 \equiv t X_2 \pmod Q$ for $O_{k,\eta}(X^\eta)$ residue classes $t \in (\Z/Q\Z)^\times$.
 
-If $1 - \sigma_\tau \le \eta_0(X)$ (which holds automatically when $\tau \in \{b,c\}$ by~\eqref{eq:bc_large}), applying Lemma~\ref{lem:lg} with $\theta = 0$ (or one-dimensional residue counting if $E_1$ or $E_2$ is empty) bounds $(X_1, X_2)$ per residue class by $O_{d_0}(1 + B_1 B_2 / Q) \ll_{d_0} 1 + X^{(S_1+S_2)/k - S_\tau(J_\tau) + (1-\sigma_\tau) + \eta_0(X)}$. If instead $\sigma_\tau < 1 - \eta_0(X)$, then~\eqref{eq:bc_large} forces $\tau = a$ to be the unique smallest member while $l_1, l_2 \in \{b, c\}$ lie in $(X/4, X]$ and enter $c - b = a < C_{d_0} X^{\sigma_a}$ with opposite signs. Setting $\theta := (\kappa_2/\kappa_1)^{1/k}$ (ordered so $l_2 = c, l_1 = b$), the mean-value bound $c - b = \kappa_1(\theta^k X_2^k - X_1^k) \ge k \kappa_1 X_1^{k-1}(\theta X_2 - X_1)$ confines $(X_1, X_2)$ to $0 < \theta X_2 - X_1 \ll_{d_0} B_1 X^{-(1-\sigma_a)}$ (and confines the active variable to an interval of length $O_{d_0}(B_1 B_2 X^{-(1-\sigma_a)})$ if $E_1$ or $E_2$ is empty). Lemma~\ref{lem:lg} (or progression counting) yields $\ll_{d_0} 1 + B_1 B_2 X^{-(1-\sigma_\tau)} / Q$, establishing~\eqref{eq:stcl_disj}. Because at least two of $(a,b,c)$ exceed $X/4$ on every cell of $N^*(X)$, the disjunction~\eqref{eq:stcl_disj} remains valid under any $S_3$ relabeling of $(a,b,c)$.
+If $1 - \sigma_\tau \le \eta_0(X)$ (which holds automatically when $\tau \in \{b,c\}$ by~\eqref{eq:bc_large}), applying Lemma~\ref{lem:lg} with $\theta = 0$ (or one-dimensional residue counting if $E_1$ or $E_2$ is empty) bounds $(X_1, X_2)$ per residue class by $O_{d_0}(1 + B_1 B_2 / Q) \ll_{d_0} 1 + X^{(S_1+S_2)/k - S_\tau(J_\tau) - (1-\sigma_\tau) + \eta_0(X)}$. If instead $\sigma_\tau < 1 - \eta_0(X)$, then~\eqref{eq:bc_large} forces $\tau = a$ to be the unique smallest member while $l_1, l_2 \in \{b, c\}$ lie in $(X/4, X]$ and enter $c - b = a < C_{d_0} X^{\sigma_a}$ with opposite signs. Setting $\theta := (\kappa_2/\kappa_1)^{1/k}$ (ordered so $l_2 = c, l_1 = b$), the mean-value bound $c - b = \kappa_1(\theta^k X_2^k - X_1^k) \ge k \kappa_1 X_1^{k-1}(\theta X_2 - X_1)$ confines $(X_1, X_2)$ to $0 < \theta X_2 - X_1 \ll_{d_0} B_1 X^{-(1-\sigma_a)}$ (and confines the active variable to an interval of length $O_{d_0}(B_1 B_2 X^{-(1-\sigma_a)})$ if $E_1$ or $E_2$ is empty). Lemma~\ref{lem:lg} (or progression counting) yields $\ll_{d_0} 1 + B_1 B_2 X^{-(1-\sigma_\tau)} / Q$, establishing~\eqref{eq:stcl_disj}. Because at least two of $(a,b,c)$ exceed $X/4$ on every cell of $N^*(X)$, the disjunction~\eqref{eq:stcl_disj} remains valid under any $S_3$ relabeling of $(a,b,c)$.
 \end{proof}
 
 \begin{remark}[Subsumption of geometry-of-numbers linear lattices]\label{rem:gon_subsumed}
-Taking $\tau = a$, $k = 1$, $E_1 = I_b$, $E_2 = I_c$, and $J_a = \{1,\dots,d_0,r\} \setminus I_a$ (with $1 \in I_n$ for each $n \in \{a,b,c\}$) in Theorem~\ref{thm:stcl}, the identities $M_a(I_a^c) = a_V - M_a(I_a)$ and $S_a(I_a^c) - \sigma_a = -S_a(I_a)$ transform~\eqref{eq:stcl_disj} into $D - L + \sum_n M_n(I_n) \le 0$ or $D - L - \sum_n (S_n(I_n) - M_n(I_n)) \le -1$. Thus Theorem~\ref{thm:stcl} at $k = 1$ directly subsumes the three-letter primitive linear-lattice disjunction (\textsf{GoN}) of~\cite[Proposition~4.1]{BLT2026} (derived via~\cite[Lemma~3]{HeathBrown1984}), eliminating \textsf{GoN} as a separate rule family.
+For any subsets $I_a, I_b, I_c \subseteq \{1,\dots,d_0,r\}$ with $I_b \cup I_c \neq \emptyset$, taking $\tau = a$, $k = 1$, $E_1 = I_b$, $E_2 = I_c$, and $J_a = \{1,\dots,d_0,r\} \setminus I_a$ in Theorem~\ref{thm:stcl} and substituting $M_a(J_a) = a_V - M_a(I_a)$ and $S_a(J_a) - \sigma_a = -S_a(I_a)$ transforms~\eqref{eq:stcl_disj} into $D - L + \sum_n M_n(I_n) \le 0$ or $D - L - \sum_n (S_n(I_n) - M_n(I_n)) \le -1$. Thus Theorem~\ref{thm:stcl} at $k = 1$ directly subsumes the three-letter primitive linear-lattice disjunction (\textsf{GoN}) of~\cite[Proposition~4.1]{BLT2026} (cf.~\cite[Lemma~3]{HeathBrown1984}) using only Lemma~\ref{lem:lg}, eliminating \textsf{GoN} as a separate rule family.
 \end{remark}
 
 \begin{theorem}[Multi-block self-thinning difference lattice \textsf{diffCL}]\label{thm:diffcl}
-Fix $\tau \in \{a,b,c\}$ with $\{l_1,l_2\} = \{a,b,c\}\setminus\{\tau\}$, distinct integers $h, \ell \in \{1,\dots,d_0\}$, a subset $J_\tau \subseteq \{1,\dots,d_0,r\}$, and nonempty subsets $E_1, E_2$ of valid multiples of $h, \ell$ respectively (allowing $r \in E_1$ if $h=1$, and $r \in E_2$ if $\ell=1$). Let $g := \gcd(h,\ell)$, $s := h/g$, $d := \ell/g$, and write $f := (l_1)_V + (l_2)_V - M_{l_1}(E_1) - M_{l_2}(E_2) + M_\tau(J_\tau)$, $S_1 := S_{l_1}(E_1)$, $S_2 := S_{l_2}(E_2)$, and $q := S_\tau(J_\tau)$. On every non-empty cell of $N^*(X)$, up to $O_{d_0,\eta}(\eta + \eta_0(X))$, at least one of the following holds:
+Fix $\tau \in \{a,b,c\}$ with $\{l_1,l_2\} = \{a,b,c\}\setminus\{\tau\}$, distinct integers $h, \ell \in \{1,\dots,d_0\}$, a subset $J_\tau \subseteq \{1,\dots,d_0,r\}$, and nonempty subsets $E_1, E_2$ of valid multiples of $h, \ell$ respectively (allowing $r \in E_1$ if $h=1$, and $r \in E_2$ if $\ell=1$). Let $g := \gcd(h,\ell)$, $s := h/g$, $d := \ell/g$, and write $f := (l_1)_V + (l_2)_V - M_{l_1}(E_1) - M_{l_2}(E_2) + M_\tau(J_\tau)$, $S_1 := S_{l_1}(E_1)$, $S_2 := S_{l_2}(E_2)$, and $q := S_\tau(J_\tau)$. On every non-empty cell of $N^*(X)$, up to an additive error $O_{d_0}(\eta) + O_{d_0,\eta}(1/\log X)$, at least one of the following holds:
 \begin{align}
   D - f &\le 0, \label{eq:diffcl_b0} \\
   D - f - \frac{S_1 + S_2}{2g} + \frac{q}{2} - \frac{\sigma_\tau}{2} &\le -\frac{1}{2}, \label{eq:diffcl_b1}
@@ -285,9 +291,9 @@ Factor $l_1 = \kappa_1 x^h = \kappa_1 (x^s)^g$ and $l_2 = \kappa_2 y^\ell = \kap
 
 Every $(x,y) \in \mathcal{S}$ satisfies $\gcd(x^s, y^d) = 1$, and exactly as in Theorem~\ref{thm:stcl} (including $S_3$-invariance), $(x^s, y^d)$ lies in the sheared parallelogram $P := \{(u,v) : |u - \theta v| \le H_1,\; |v| \le H_2\}$ with $H_2 \asymp_{d_0} A_2$ and $H_1 \asymp_{d_0} A_1 X^{-(1-\sigma_\tau) + \eta_0(X)}$. Let $(\mathbf{f}_1,\mathbf{f}_2)$ be a Lagrange--Gauss reduced basis of $T(\Lambda_t)$ as in Lemma~\ref{lem:lg}. If $\|\mathbf{f}_2\|_2 > 2$, all points of $\Lambda_t \cap P$ lie on $\Z\mathbf{f}_1$, so primitivity of $(x^s, y^d)$ forces $M \le 1$, giving~\eqref{eq:diffcl_b0}.
 
-Suppose now that $\|\mathbf{f}_2\|_2 \le 2$. Scaling $P$ by $2$ shows that $\Lambda_t \cap (P - P)$ contains $O(H_1 H_2 / Q)$ lattice vectors. Count ordered pairs $((x_1,y_1),(x_2,y_2)) \in \mathcal{S}^2$ with $(x_1,y_1) \neq (x_2,y_2)$ via the nonzero difference $(u,v) := (x_1^s - x_2^s,\, y_1^d - y_2^d) \in \Lambda_t \cap (P - P)$. Whenever $r \ge 2$ and $w \neq 0$, the equation $z_1^r - z_2^r = w$ fixes positive $(z_1, z_2)$ up to $O_\eta(X^\eta)$ divisor choices.
+Suppose now that $\|\mathbf{f}_2\|_2 \le 2$. Scaling $P$ by $2$ shows that $\Lambda_t \cap (P - P)$ contains $O(H_1 H_2 / Q)$ lattice vectors. Count ordered pairs $((x_1,y_1),(x_2,y_2)) \in \mathcal{S}^2$ with $(x_1,y_1) \neq (x_2,y_2)$ via the nonzero difference $(u,v) := (x_1^s - x_2^s,\, y_1^d - y_2^d) \in \Lambda_t \cap (P - P)$. Whenever $m \ge 2$ and $w \neq 0$, the equation $z_1^m - z_2^m = w$ fixes positive $(z_1, z_2)$ up to $O_\eta(X^\eta)$ divisor choices.
 \begin{itemize}[itemsep=2pt]
-\item \emph{Case~1 ($s \ge 2$ and $d \ge 2$):} Pairs with $u \neq 0$ and $v \neq 0$ have $O(H_1 H_2 / Q)$ choices of $(u,v)$ and $O_\eta(X^{2\eta})$ choices of $(x_1,x_2,y_1,y_2)$ per $(u,v)$. Pairs with $u = 0$ ($x_1 = x_2$, $v \neq 0$) satisfy $Q \mid v$ and $|v| \ll_{d_0} H_2 X^{-(1-\sigma_\tau)+\eta_0(X)}$ (since $|\tau_1 - \tau_2| \ll_{d_0} X^{\sigma_\tau}$), contributing $\ll_{d_0,\eta} X^\eta A_1^{1/s} H_2 X^{-(1-\sigma_\tau)+\eta_0(X)} / Q \ll_{d_0,\eta} X^\eta H_1 H_2 / Q$ pairs; symmetrically for $v = 0$. Hence $M(M-1) \ll_{d_0,\eta} X^{2\eta} H_1 H_2 / Q$, giving $M \ll_{d_0,\eta} 1 + X^\eta\sqrt{H_1 H_2 / Q}$ and proving~\eqref{eq:diffcl_b0} or~\eqref{eq:diffcl_b1}.
+\item \emph{Case~1 ($s \ge 2$ and $d \ge 2$; included for full $h \neq \ell$ generality, though all $631$ \textsf{diffCL} nodes in our $9/16$ certificate lie in Case~2):} Pairs with $u \neq 0$ and $v \neq 0$ have $O(H_1 H_2 / Q)$ choices of $(u,v)$ and $O_\eta(X^{2\eta})$ choices of $(x_1,x_2,y_1,y_2)$ per $(u,v)$. Pairs with $u = 0$ ($x_1 = x_2$, $v \neq 0$) satisfy $Q \mid v$ and $|v| \ll_{d_0} H_2 X^{-(1-\sigma_\tau)+\eta_0(X)}$ (since $|\tau_1 - \tau_2| \ll_{d_0} X^{\sigma_\tau}$), contributing $\ll_{d_0,\eta} X^\eta A_1^{1/s} H_2 X^{-(1-\sigma_\tau)+\eta_0(X)} / Q \ll_{d_0,\eta} X^\eta H_1 H_2 / Q$ pairs; symmetrically for $v = 0$. Hence $M(M-1) \ll_{d_0,\eta} X^{2\eta} H_1 H_2 / Q$, giving $M \ll_{d_0,\eta} 1 + X^\eta\sqrt{H_1 H_2 / Q}$ and proving~\eqref{eq:diffcl_b0} or~\eqref{eq:diffcl_b1}.
 \item \emph{Case~2 ($s = 1, d \ge 2$; symmetrically $d = 1, s \ge 2$):} Fix $(u,v) \in \Lambda_t \cap (P - P)$ with $v \neq 0$ ($O(H_1 H_2 / Q)$ choices); $v = y_1^d - y_2^d$ determines $(y_1, y_2)$ up to $O_\eta(X^\eta)$ choices. Once $y_1$ is fixed, any two $x_1, x_1'$ occurring with $y_1$ satisfy $Q \mid (x_1 - x_1')$ and $|x_1 - x_1'| \le 2 H_1$, leaving $\ll 1 + H_1/Q$ choices of $x_1$ (and fixing $x_2 = x_1 - u$). Pairs with $v = 0$ ($y_1 = y_2$, $x_1 \neq x_2$) force $H_1 \gg Q$ and contribute at most $A_2^{1/d}(2 H_1 / Q)^2 \ll H_2 (H_1 / Q)^2$ since $d \ge 2$. Thus
 \[
   M(M-1) \ll_{d_0,\eta} X^\eta \frac{H_1 H_2}{Q}\Bigl(1 + \frac{H_1}{Q}\Bigr), \qquad
@@ -300,38 +306,38 @@ yielding~\eqref{eq:diffcl_b0}, \eqref{eq:diffcl_b1}, or~\eqref{eq:diffcl_b2}. \q
 For a letter $i \in \{a,b,c\}$ and a prime $p \le d_0$, write $M_{i,p} := \sum_{p \mid h \le d_0} i_h$ and $r_{i,p} := i_V - M_{i,p}$.
 
 \begin{theorem}[Unthinned cofactor-divisor collision \textsf{qcoll}]\label{thm:qcoll}
-Fix a permutation $(i,j,k)$ of $(a,b,c)$, a prime $p \le d_0$, a divisor subset $J_q \subseteq \{1,\dots,d_0,r\}$ disjoint from $\{h \le d_0 : p \mid h\}$, an integer $m \in \{1,\dots,d_0\}$, and a nonempty subset $E_k$ of valid multiples of $m$ (allowing $r \in E_k$ if $m=1$). Set $M_q := M_i(J_q)$, $S_q := S_i(J_q)$, $M_k := M_k(E_k)$, and $u := S_k(E_k)/m$. On every non-empty cell of $N^*(X)$, up to $O_{d_0,\eta}(\eta + 1/\log X)$:
+Fix a permutation $(i,j,k)$ of $(a,b,c)$, a prime $p \le d_0$, a divisor subset $J_q \subseteq \{1,\dots,d_0,r\}$ disjoint from $\{h \le d_0 : p \mid h\}$, an integer $m \in \{1,\dots,d_0\}$, and a nonempty subset $E_k$ of valid multiples of $m$ (allowing $r \in E_k$ if $m=1$). Set $\mu_q := M_i(J_q)$, $S_q := S_i(J_q)$, $\mu_k := M_k(E_k)$, and $u := S_k(E_k)/m$. On every non-empty cell of $N^*(X)$, up to an additive error $O_{d_0}(\eta) + O_{d_0,\eta}(1/\log X)$:
 \begin{enumerate}[label=(\roman*)]
 \item \emph{Variant \texttt{ac} (Method~A+C):} At least one of the three inequalities holds:
 \begin{align*}
   D - r_{i,p} - j_V &\le 0, \\
-  2 D - r_{i,p} - j_V - M_q - 2 k_V + 2 M_k - 2 u + S_q &\le 0, \\
-  4 D - 3 i_V + M_{i,p} - 2 j_V - M_q - 3 k_V + 3 M_k - u &\le 0.
+  2 D - r_{i,p} - j_V - \mu_q - 2 k_V + 2 \mu_k - 2 u + S_q &\le 0, \\
+  4 D - 3 i_V + M_{i,p} - 2 j_V - \mu_q - 3 k_V + 3 \mu_k - u &\le 0.
 \end{align*}
 \item \emph{Variant \texttt{ap} (Method~A$'$):} At least one of the three inequalities holds:
 \begin{align*}
   D - r_{i,p} - j_V &\le 0, \\
-  2 D - r_{i,p} - j_V - M_q - 2 k_V + M_k &\le 0, \\
-  2 D - r_{i,p} - j_V - M_q - 2 k_V + M_k - u + S_q &\le 0.
+  2 D - r_{i,p} - j_V - \mu_q - 2 k_V + \mu_k &\le 0, \\
+  2 D - r_{i,p} - j_V - \mu_q - 2 k_V + \mu_k - u + S_q &\le 0.
 \end{align*}
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-Factor $i = r_i x^p$ with $x := \prod_{p \mid h \le d_0} u_h(i)^{h/p}$ and $r_i := i/x^p$. Grouping cell triples by $(r_i, j)$ partitions the cell into $G \ll_{d_0,\eta} X^{r_{i,p} + j_V + 2\eta}$ fibers; by Cauchy--Schwarz, either $N_{\mathrm{cell}} \le 2 G$ (giving the first branch $D - r_{i,p} - j_V \le O(\eta)$ in both~(i) and~(ii)) or $N_{\mathrm{cell}}^2 \le 2 G E$, where $E$ counts ordered pairs of distinct triples sharing $(r_i, j)$.
+Factor $i = \rho_i x^p$ with $x := \prod_{p \mid h \le d_0} u_h(i)^{h/p}$ and $\rho_i := i/x^p$. Grouping cell triples by $(\rho_i, j)$ partitions the cell into $G \ll_{d_0,\eta} X^{r_{i,p} + j_V + 2\eta}$ fibers; by Cauchy--Schwarz, either $N_{\mathrm{cell}} \le 2 G$ (giving the first branch $D - r_{i,p} - j_V \le 2\eta + O_{d_0,\eta}(1/\log X)$ in both~(i) and~(ii)) or $N_{\mathrm{cell}}^2 \le 2 G E$, where $E$ counts ordered pairs of distinct triples sharing $(\rho_i, j)$.
 
-In every off-diagonal pair sharing $(r_i, j)$, we have $x_1 \neq x_2$ and $k_1 - k_2 = \pm r_i(x_1^p - x_2^p) \neq 0$ (sign fixed by $(i,j,k)$). Because $J_q$ is disjoint from $\{h \le d_0 : p \mid h\}$, the divisor $Q := i_{\mathrm{tail}}^{\mathbf{1}_{r \in J_q}} \prod_{h \in J_q \cap \{1,\dots,d_0\}} u_h(i)^h \asymp X^{S_q}$ divides $r_i$ (with $O_{d_0,\eta}(X^{M_q+\eta})$ possible values of $Q$ across the cell), so coprimality of each triple implies $\gcd(k_1 k_2, Q) = 1$ and $k_1 \equiv k_2 \pmod Q$. Moreover, any fixed off-diagonal pair $(k_1, k_2)$ determines $r_i \mid |k_1 - k_2|$ and $|x_1 - x_2| \mid (|k_1 - k_2|/r_i)$, hence $(x_1, x_2)$ and $j$, up to $O_\eta(X^\eta)$ divisor choices (since $p \ge 2$). Factor $k_\nu = \kappa_\nu y_\nu^m$ ($\nu = 1, 2$) where $y_\nu \asymp X^u$ collects the blocks of $E_k$ and $\kappa_\nu$ ranges over $O_{d_0,\eta}(X^{k_V - M_k + \eta})$ cofactors.
+In every off-diagonal pair sharing $(\rho_i, j)$, we have $x_1 \neq x_2$ and $k_1 - k_2 = \pm \rho_i(x_1^p - x_2^p) \neq 0$ (sign fixed by $(i,j,k)$). Because $J_q$ is disjoint from $\{h \le d_0 : p \mid h\}$, the divisor $Q := i_{\mathrm{tail}}^{\mathbf{1}_{r \in J_q}} \prod_{h \in J_q \cap \{1,\dots,d_0\}} u_h(i)^h \asymp X^{S_q}$ divides $\rho_i$ (with $O_{d_0,\eta}(X^{\mu_q+\eta})$ possible values of $Q$ across the cell), so coprimality of each triple implies $\gcd(k_1 k_2, Q) = 1$ and $k_1 \equiv k_2 \pmod Q$. Moreover, any fixed off-diagonal pair $(k_1, k_2)$ determines $\rho_i \mid |k_1 - k_2|$ and $|x_1 - x_2| \mid (|k_1 - k_2|/\rho_i)$, hence $(x_1, x_2)$ and $j$, up to $O_\eta(X^\eta)$ divisor choices (since $p \ge 2$). Factor $k_\nu = \kappa_\nu y_\nu^m$ ($\nu = 1, 2$) where $y_\nu \asymp X^u$ collects the blocks of $E_k$ and $\kappa_\nu$ ranges over $O_{d_0,\eta}(X^{k_V - \mu_k + \eta})$ cofactors.
 
-For~(ii) (Method~A$'$), fix $(Q, k_1, \kappa_2)$ ($O_{d_0,\eta}(X^{M_q + 2 k_V - M_k + 3\eta})$ choices) with $\gcd(k_1 \kappa_2, Q) = 1$. By Lemma~\ref{lem:crt}, $\kappa_2 y_2^m \equiv k_1 \pmod Q$ restricts $y_2 \in [X^u, C_{d_0} X^u)$ to $O_{m,\eta}(X^\eta)$ residue classes modulo $Q$, each containing $\ll_{d_0} 1 + X^u / Q \asymp 1 + X^{u - S_q}$ integers, yielding the second and third branches of~(ii).
+For~(ii) (Method~A$'$), fix $(Q, k_1, \kappa_2)$ ($O_{d_0,\eta}(X^{\mu_q + 2 k_V - \mu_k + 3\eta})$ choices) with $\gcd(k_1 \kappa_2, Q) = 1$. By Lemma~\ref{lem:crt}, $\kappa_2 y_2^m \equiv k_1 \pmod Q$ restricts $y_2 \in [X^u, C_{d_0} X^u)$ to $O_{m,\eta}(X^\eta)$ residue classes modulo $Q$, each containing $\ll_{d_0} 1 + X^u / Q \asymp 1 + X^{u - S_q}$ integers, yielding the second and third branches of~(ii).
 
-For~(i) (Method~A+C), dyadically partition off-diagonal pairs by $d := \gcd(y_1, y_2) \in [X^\delta, 2 X^\delta)$ ($0 \le \delta \le u + O(1/\log X)$), writing $y_\nu = d w_\nu$ with $\gcd(w_1, w_2) = 1$ and $w_\nu \asymp X^{u-\delta}$. On one hand (Method~A), fixing $(Q, \kappa_1, \kappa_2, d)$ ($O_{d_0,\eta}(X^{M_q + 2(k_V - M_k) + \delta + 3\eta})$ choices) with $\gcd(\kappa_1\kappa_2 d, Q) = 1$, Lemma~\ref{lem:crt} confines primitive $(w_1, w_2)$ to $O_{m,\eta}(X^\eta)$ rank-$2$ lattices of determinant $Q$ inside the axis-aligned box $[1, C_{d_0} X^{u-\delta}]^2$. Applying Lemma~\ref{lem:lg} with $\theta = 0$ gives
+For~(i) (Method~A+C), dyadically partition off-diagonal pairs by $d := \gcd(y_1, y_2) \in [X^\delta, 2 X^\delta)$ ($0 \le \delta \le u + O(1/\log X)$), writing $y_\nu = d w_\nu$ with $\gcd(w_1, w_2) = 1$ and $w_\nu \asymp X^{u-\delta}$. On one hand (Method~A), fixing $(Q, \kappa_1, \kappa_2, d)$ ($O_{d_0,\eta}(X^{\mu_q + 2(k_V - \mu_k) + \delta + 3\eta})$ choices) with $\gcd(\kappa_1\kappa_2 d, Q) = 1$, Lemma~\ref{lem:crt} confines primitive $(w_1, w_2)$ to $O_{m,\eta}(X^\eta)$ rank-$2$ lattices of determinant $Q$ inside the axis-aligned box $[1, C_{d_0} X^{u-\delta}]^2$. Applying Lemma~\ref{lem:lg} with $\theta = 0$ gives
 \[
-  E_\delta \ll_{d_0,\eta} X^{M_q + 2(k_V - M_k) + 4\eta}\bigl(X^\delta + X^{2u - \delta - S_q}\bigr).
+  E_\delta \ll_{d_0,\eta} X^{\mu_q + 2(k_V - \mu_k) + 4\eta}\bigl(X^\delta + X^{2u - \delta - S_q}\bigr).
 \]
-On the other hand (Method~C), fixing $i_1 = r_i x_1^p$ ($O_{d_0,\eta}(X^{i_V+\eta})$ choices) and $x_2$ ($O_{d_0,\eta}(X^{M_{i,p}+\eta})$ choices) fixes $i_2 = r_i x_2^p$ and the nonzero difference $k_1 - k_2 = \pm(i_1 - i_2)$, which is divisible by $d^m$ ($O_\eta(X^\eta)$ choices for $d$); choosing $\kappa_1$ and $w_1 \asymp X^{u-\delta}$ then fixes $k_1 = \kappa_1 d^m w_1^m$, $j$, and $k_2$, giving
+On the other hand (Method~C), fixing $i_1 = \rho_i x_1^p$ ($O_{d_0,\eta}(X^{i_V+\eta})$ choices) and $x_2$ ($O_{d_0,\eta}(X^{M_{i,p}+\eta})$ choices) fixes $i_2 = \rho_i x_2^p$ and the nonzero difference $k_1 - k_2 = \pm(i_1 - i_2)$, which is divisible by $d^m$ ($O_\eta(X^\eta)$ choices for $d$); choosing $\kappa_1$ and $w_1 \asymp X^{u-\delta}$ then fixes $k_1 = \kappa_1 d^m w_1^m$, $j$, and $k_2$, giving
 \[
-  E_\delta \ll_{d_0,\eta} X^{i_V + M_{i,p} + (k_V - M_k) + u - \delta + 4\eta}.
+  E_\delta \ll_{d_0,\eta} X^{i_V + M_{i,p} + (k_V - \mu_k) + u - \delta + 4\eta}.
 \]
-The second term of Method~A is decreasing in $\delta \ge 0$ and peaks at $\delta = 0$ (giving the second branch of~(i)), while taking the geometric mean of the first term of Method~A with Method~C cancels $\delta$ and gives the third branch of~(i). Summing over $O(\log X)$ dyadic shells of $d$ completes the proof.
+The second term of Method~A is decreasing in $\delta \ge 0$ and peaks at $\delta = 0$ (giving the second branch of~(i)), while taking the geometric mean of the first term of Method~A with Method~C cancels $\delta$ and gives the third branch of~(i). Summing over $O(\log X)$ dyadic shells of $d$ proves~(i).
 \end{proof}
 
 \section{Finite-tree reduction, irredundancy, and relaxation sharpness}\label{sec:reduction}
@@ -340,7 +346,7 @@ Fix $d_0 = 6$. Over the $3 d_0 + 13 = 31$ nonnegative coordinates
 \[
   x = \bigl(a_1,\dots,a_6,a_r,\; b_1,\dots,b_6,b_r,\; c_1,\dots,c_6,c_r,\; a_V,b_V,c_V,\; A,B,C,\; D,\; W_a,W_b,W_c\bigr) \in \R_{\ge 0}^{31},
 \]
-assemble the $30$ base linear inequalities from~\eqref{eq:cell_vars}--\eqref{eq:pair}, \eqref{eq:fourier_p}, and~\eqref{eq:l442_lin} together with the $S_3$ symmetry-breaking inequalities $a_V \le b_V \le c_V$. Let $\mathcal{F}_{\mathrm{elem}}$ denote the finite collection of $2$- and $3$-way disjunctions given by Theorems~\ref{thm:stcl}, \ref{thm:diffcl}, and~\ref{thm:qcoll} (\textsf{stCL}, \textsf{diffCL}, and \textsf{qcoll}).
+assemble the $30$ base linear inequalities consisting of the $28$ $S_3$-invariant constraints—the radical budget $L \le 1$ and per-letter anatomy bounds $\pm(\sum_{i=1}^6 n_i + n_r - n_V) \le 0$, $\sigma_n \le 1$, $6 n_r - W_n \le 0$ from~\eqref{eq:cell_vars}--\eqref{eq:base_anat}, the prime-saving rows~\eqref{eq:fourier_p}, the pair bounds~\eqref{eq:pair}, and the \textsf{L442} bounds~\eqref{eq:l442_lin}—together with the $2$ symmetry-breaking inequalities $b_V \le c_V$ and $a_V \le b_V$. Let $\mathcal{F}_{\mathrm{elem}}$ denote the finite collection of $2$- and $3$-way disjunctions given by Theorems~\ref{thm:stcl}, \ref{thm:diffcl}, and~\ref{thm:qcoll} (\textsf{stCL}, \textsf{diffCL}, and \textsf{qcoll}).
 
 A \emph{dual/Farkas proof tree} $\mathcal{T}$ for target $U \in \Q$ is a finite rooted tree in which each internal node applies a disjunction $(h_1^T x \le r_1) \lor \dots \lor (h_k^T x \le r_k)$ from $\mathcal{F}_{\mathrm{elem}}$, appending $h_j^T x \le r_j$ to its $j$-th child, and each leaf $\ell$ with accumulated system $H_\ell x \le h_\ell$ supplies a nonnegative rational vector $y_\ell \ge 0$ certifying either $y_\ell^T H_\ell \ge e_D^T$ and $y_\ell^T h_\ell \le U$ (\emph{dual leaf}) or $y_\ell^T H_\ell \ge 0$ and $y_\ell^T h_\ell < 0$ (\emph{Farkas leaf}).
 
@@ -351,19 +357,15 @@ If there exists a valid finite dual/Farkas proof tree $\mathcal{T}$ over $\mathc
 \]
 \end{theorem}
 \begin{proof}
-Because $\mathcal{T}$ is finite, $M_{\mathcal{T}} := \max_{\ell \in \mathcal{T}} \|y_\ell\|_1 < \infty$ and $\gamma_{\mathcal{T}} := \min_{\text{Farkas }\ell} (-y_\ell^T h_\ell) > 0$ (setting $\gamma_{\mathcal{T}} := 1$ when $\mathcal{T}$ has no Farkas leaves, as in our $9/16$ certificate) are positive constants. Because every base inequality and every disjunction in $\mathcal{F}_{\mathrm{elem}}$ is $S_3$-invariant under permuting $(a,b,c)$, we may permute the coordinates of any non-empty cell point $x \in \R_{\ge 0}^{31}$ of $N^*(X)$ so that $a_V \le b_V \le c_V$ holds exactly, while all remaining base rows and at least one branch of every disjunction in $\mathcal{F}_{\mathrm{elem}}$ hold up to an additive error $\delta_{\mathrm{err}}(X,\eta) = C_1 \eta + C_2 \eta_0(X) + C_3 \frac{\log K(\eta)}{\log X}$.
+Because $\mathcal{T}$ is finite, $M_{\mathcal{T}} := \max_{\ell \in \mathcal{T}} \|y_\ell\|_1 < \infty$ and $\gamma_{\mathcal{T}} := \min_{\text{Farkas }\ell} (-y_\ell^T h_\ell) > 0$ (setting $\gamma_{\mathcal{T}} := 1$ when $\mathcal{T}$ has no Farkas leaves, as in our $9/16$ certificate) are positive constants. Because all $28$ non-symmetry base inequalities and every disjunction in $\mathcal{F}_{\mathrm{elem}}$ are $S_3$-invariant under permuting $(a,b,c)$, we may permute the coordinates of any non-empty cell point $x \in \R_{\ge 0}^{31}$ of $N^*(X)$ so that the two symmetry-breaking rows $a_V \le b_V \le c_V$ hold exactly, while the remaining $28$ base rows and at least one branch of every disjunction in $\mathcal{F}_{\mathrm{elem}}$ hold up to an additive error $\delta_{\mathrm{err}}(X,\eta) = C_1 \eta + C_2 \eta_0(X) + C_3 \frac{\log K(\eta)}{\log X}$ (with $C_1, C_2, C_3$ independent of $\eta$ and $X$).
 
 Given $\eps > 0$, choose $\eta > 0$ and $X_0(\mathcal{T},\eps)$ so that $M_{\mathcal{T}}\, \delta_{\mathrm{err}}(X,\eta) < \min(\eps/2,\, \gamma_{\mathcal{T}}/2)$ for all $X \ge X_0$. Descending $\mathcal{T}$ along a branch satisfied up to $+\delta_{\mathrm{err}}$ at each internal node reaches a leaf $\ell$ with $H_\ell x \le h_\ell + \delta_{\mathrm{err}} \mathbf{1}$. Leaf $\ell$ cannot be a Farkas leaf, since $0 \le y_\ell^T H_\ell x \le -\gamma_{\mathcal{T}} + M_{\mathcal{T}} \delta_{\mathrm{err}} < 0$; hence $\ell$ is a dual leaf and $D = e_D^T x \le y_\ell^T H_\ell x \le U + M_{\mathcal{T}} \delta_{\mathrm{err}} < U + \eps/2$. Summing $X^{U+\eps/2}$ over the $O((\log X)^{24}) \ll_\eps X^{\eps/2}$ anatomy cells bounds $N^*(X) \ll_{\mathcal{T},\eps} X^{U+\eps}$, and Lemma~\ref{lem:dyadic} yields $N_1(X) \ll_{\mathcal{T},\eps} X^{U+\eps}$.
 \end{proof}
 
 \subsection{Zero-float verification and certified irredundancy}
-Theorem~\ref{thm:main} is certified at $U = 9/16$ by the archived proof tree in \path{certificates/elem_9_16_pruned.json} ($3.5$\,MiB), accompanied by the ablation certificate suite \path{certificates/elem_9_16_ablations.json}. Running the standalone Python~3 standard-library verifier (\path{src/verify_9_16.py}, importing zero solver code and using only \path{fractions.Fraction} and \path{math.isqrt}),
-\[
-  \texttt{python3 elementary\_9\_16/src/verify\_9\_16.py --self-test},
-\]
-reconstructs all $30$ base rows and all $3$ disjunction families from scratch, rejects \textsf{GoN} as well as all pruned or determinant-method split types, verifies all $7{,}433$ internal branch nodes (\textsf{stCL}: $6{,}298$; \textsf{diffCL}: $631$; \textsf{qcoll}: $504$, comprising $291$ variant~\texttt{ap} and $213$ variant~\texttt{ac}) and all $8{,}569$ dual leaves ($0$ Farkas leaves, max depth $61$, exact maximum leaf RHS $9/16$, maximum dual $\ell^1$ norm $M_{\mathcal{T}} = 827/159 \approx 5.2013$), verifies both SHA-256 manifest entries, independently verifies all $5$ ablation rows in Table~\ref{tab:ablation} ($16{,}013$ ablation dual leaves plus $7{,}414$ exhaustive ablation primal disjunction checks), and passes $7$ positive controls plus $38/38$ adversarial corruption tests (including tampered ablation bounds and witnesses). Complementarily, \path{src/audit_9_16_lemmas.py} empirically checks Proposition~\ref{prop:l442} ($375$ finite-set Cauchy--Schwarz instances), Lemmas~\ref{lem:crt}--\ref{lem:lg} ($4{,}712$ CRT and $472$ primitive lattice cases), Theorems~\ref{thm:stcl} and~\ref{thm:diffcl} ($6{,}537$ fiber checks), and Theorem~\ref{thm:qcoll} ($3{,}316$ coprime $abc$ collision pairs).
+Theorem~\ref{thm:main} is certified at $U = 9/16$ by the archived proof tree in \path{certificates/elem_9_16_pruned.json} ($3.5$\,MiB), accompanied by the ablation certificate suite \path{certificates/elem_9_16_ablations.json}. Running the standalone Python~3 standard-library verifier (\texttt{python3}~\path{elementary_9_16/src/verify_9_16.py}~\texttt{--self-test}, importing zero solver code and using only \path{fractions.Fraction}, \path{math.gcd}, and \path{math.isqrt}) reconstructs all $30$ base rows and all $3$ disjunction families from scratch, rejects \textsf{GoN} as well as all pruned or determinant-method split types, verifies all $7{,}433$ internal branch nodes (\textsf{stCL}: $6{,}298$; \textsf{diffCL}: $631$, all in the three-branch $s=1$ or $d=1$ case; \textsf{qcoll}: $504$, comprising $291$ variant~\texttt{ap} and $213$ variant~\texttt{ac}) and all $8{,}569$ dual leaves ($0$ Farkas leaves, max depth $61$, exact maximum leaf RHS $9/16$, maximum dual $\ell^1$ norm $M_{\mathcal{T}} = 827/159 \approx 5.2013$), verifies both SHA-256 manifest entries, independently verifies all $5$ ablation rows in Table~\ref{tab:ablation} ($16{,}013$ ablation dual leaves plus $7{,}414$ exhaustive ablation primal disjunction checks), and passes $7$ positive controls plus $38/38$ adversarial corruption tests (including tampered ablation bounds and witnesses). Complementarily, \path{src/audit_9_16_lemmas.py} empirically checks Proposition~\ref{prop:l442} ($375$ finite-set Cauchy--Schwarz instances), Lemmas~\ref{lem:crt}--\ref{lem:lg} ($4{,}712$ CRT and $472$ primitive lattice cases), Theorems~\ref{thm:stcl} and~\ref{thm:diffcl} ($6{,}537$ fiber checks), and Theorem~\ref{thm:qcoll} ($3{,}316$ collision pairs).
 
-Table~\ref{tab:ablation} records the certified irredundancy ablations generated by \path{src/generate_9_16_pruned.py} and verified by \path{src/verify_9_16.py}: four rows supply both an exact dual proof tree and a matching rational primal witness (certifying the exact optimum), while dropping \textsf{stCL} supplies the zero-tail symmetric primal witness $(a_1,a_5)=(b_1,b_5)=(c_1,c_5)=(1/6,1/6)$ checked exhaustively against all remaining base rows and all \textsf{diffCL} and \textsf{qcoll} disjunctions (certifying $\sup D \ge 7/12$). Thus removing any retained ingredient or lowering $d_0 = 6 \to 5$ strictly degrades the bound above $9/16$.
+Table~\ref{tab:ablation} records the certified irredundancy ablations generated by \path{src/generate_9_16_pruned.py} and verified by \path{src/verify_9_16.py}: four rows supply both an exact dual proof tree and a matching rational primal witness (certifying the exact optimum), while dropping \textsf{stCL} supplies the zero-tail symmetric primal witness $(a_1,a_5)=(b_1,b_5)=(c_1,c_5)=(1/6,1/6)$ checked exhaustively against all remaining base rows and all \textsf{diffCL} and \textsf{qcoll} disjunctions ($\sup D \ge 7/12$). Removing any retained ingredient or lowering $d_0 = 6 \to 5$ thus strictly degrades $9/16$.
 
 \begin{table}[ht]
 \centering
@@ -388,25 +390,25 @@ Drop \textsf{L442} (Proposition~\ref{prop:l442}) & $= 3/5$ & $0.600000$ & $+3/80
 \subsection{Relaxation sharpness and end-to-end Lean~4 formalization}\label{subsec:lean}
 Exact sharpness of $9/16$ for our $S_3$-symmetric system of inequalities is certified by two zero-tail primal witnesses verified directly by \path{src/verify_9_16.py}:
 \begin{align*}
-  (a_1, a_5) &= \Bigl(\frac{1}{16}, \frac{3}{16}\Bigr), &
-  (b_2, b_3) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr), &
-  (c_1, c_4) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr), \\
-  (a_1, a_5) &= \Bigl(\frac{1}{16}, \frac{3}{16}\Bigr), &
-  (b_1, b_4) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr), &
-  (c_1, c_4) &= \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr),
+  (a_1, a_5) &= (1/16,\, 3/16), &
+  (b_2, b_3) &= (3/16,\, 3/16), &
+  (c_1, c_4) &= (3/16,\, 3/16), \\
+  (a_1, a_5) &= (1/16,\, 3/16), &
+  (b_1, b_4) &= (3/16,\, 3/16), &
+  (c_1, c_4) &= (3/16,\, 3/16),
 \end{align*}
 both having $a_V = 1/4$, $b_V = c_V = 3/8$, $A = B = C = 3/16$, $\sigma_a = 1$, $\sigma_b = \sigma_c = 15/16$, and $D = 9/16$. In the $S_3$-symmetric relaxation, $(\sigma_a,\sigma_b,\sigma_c) = (1, 15/16, 15/16)$ proves sharpness of the relaxation itself rather than exhibiting an asymptotic family of integer solutions to $a+b=c$ (since $X^1 > X^{15/16} + X^{15/16}$ for large $X$). Imposing the archimedean dyadic shell $\sigma_b = \sigma_c = 1$ under $S_2$ symmetry $b_V \le c_V$ leaves the optimum unchanged at $9/16$, attained by the witness $(a_1,a_4)=(c_1,c_4)=(3/16,3/16)$, $(b_1,b_5)=(1/16,3/16)$, $c_r = 0$, $W_c = 1/16$ ($\sigma_a = 15/16$, $\sigma_b = \sigma_c = 1$; also verified by \path{src/verify_9_16.py}). Together, these witnesses establish that $9/16$ is sharp for this system of inequalities; whether an additional elementary inequality can improve $9/16$ remains open, whereas adjoining determinant-method curve and surface bounds lowers the exponent in~\cite{Taylor2026TwoTier}.
 
-Finally, Theorem~\ref{thm:main} is formally proved end-to-end in Lean~4 (\texttt{v4.35.0}) and Mathlib in \path{elementary_9_16/lean/}:
-\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+Finally, complementing the ongoing Lean~4 formalization of the $33/50$ bound of~\cite{BLTv1_2024} by Lichtman and Mehta~\cite{LichtmanMehtaLean}, Theorem~\ref{thm:main} is formally proved end-to-end in Lean~4 (\texttt{v4.35.0}) and Mathlib in \path{elementary_9_16/lean/}:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
 \item \emph{Definitions and subpolynomial bounds} (\path{AbcElem916.Basic}): Defines $\rad(n) := \prod_{p \mid n} p$ via \path{n.primeFactors}, coprime $abc$ triples (\path{IsAbcTriple}), $N_\lambda(X)$ (\path{N_lam}), $N_1(X)$ (\path{N_one}), and $N^*(Y)$ (\path{N_star}), and proves Lemma~\ref{lem:dyadic} (\path{bound_N_one_of_bound_N_star}), Lemma~\ref{lem:fixed_rad} (\path{card_fixed_rad_le_rpow}), $k^{\omega(Q)} \ll_\eta Q^\eta$, and $\tau(n) \ll_\eta n^\eta$.
-\item \emph{Combinatorial additive energy and $2\mathrm{D}$ lattices} (\path{AdditiveEnergy}, \path{Lattice2D}): Formalizes Proposition~\ref{prop:l442} (\path{prime_saving_addEnergy} and \path{card_abc_pow_four_le}), Lemma~\ref{lem:crt} (\path{card_coprime_pow_congr_le}), and Lagrange--Gauss basis reduction in sheared parallelograms for Lemma~\ref{lem:lg} (\path{sheared_lattice_dichotomy} and \path{card_prim_sheared_lattice_le}).
-\item \emph{Anatomy and disjunction soundness} (\path{Anatomy}, \path{SplitLattice}, \path{Disjunctions}): Proves exact $d_0=6$ cell decomposition and base-row soundness (\path{baseRows60_sound}) together with all three disjunction families (\path{cl_sound}, \path{diffcl_sound}, \path{qcoll_sound}, and \path{splitBranches60_sound}).
+\item \emph{Combinatorial additive energy and $2\mathrm{D}$ lattices} (\path{AdditiveEnergy}, \path{Lattice2D}): Formalizes Proposition~\ref{prop:l442} (\path{prime_saving_addEnergy}, \path{card_abc_pow_four_le}), Lemma~\ref{lem:crt} (\path{card_coprime_pow_congr_le}), and Lagrange--Gauss reduction in sheared parallelograms for Lemma~\ref{lem:lg} (\path{sheared_lattice_dichotomy}, \path{card_prim_sheared_lattice_le}).
+\item \emph{Anatomy and disjunction soundness} (\path{Anatomy}, \path{SplitLattice}, \path{Disjunctions}): Proves $d_0=6$ cell decomposition and base-row soundness (\path{baseRows60_sound}) plus all three disjunctions (\path{cl_sound}, \path{diffcl_sound}, \path{qcoll_sound}, \path{splitBranches60_sound}).
 \item \emph{Kernel-verified proof tree and main theorem} (\path{CertSoundness}, \path{Tree.Root}, \path{MainTheorem}): Proves pure kernel verification (\texttt{decide}, zero \path{native_decide}) of all $8{,}569$ dual leaves across $63$ subtree modules (\path{Tree.rootTree_valid}), yielding the unconditional theorems \path{abc_N_one_bound_9_16} and \path{abc_exceptional_set_9_16} in namespace \texttt{AbcElem916}. Executing \path{AxiomAudit.lean} via \texttt{lake env lean} verifies through \path{Lean.collectAxioms} that all $28$ headline declarations depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
 \end{itemize}
 
 \section*{AI-assistance disclosure}
-Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore disjunction families, run rule-set ablations, implement the solver and standalone verifier, formalize the end-to-end proof in Lean~4, audit proof steps, and draft and edit the manuscript. Every quantitative claim is machine-checked both by the end-to-end Lean~4 proof (\path{elementary_9_16/lean/AxiomAudit.lean}) and by the standalone zero-float Python~3 verifier (\path{elementary_9_16/src/verify_9_16.py}), all external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
+Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore disjunction families, run ablations, implement the solver and standalone verifier, formalize the Lean~4 proof, audit proof steps, and draft and edit the manuscript. Theorem~\ref{thm:main} is formally proved end-to-end in Lean~4 (\path{elementary_9_16/lean/AxiomAudit.lean}); the $9/16$ proof tree, the ablation certificates in Table~\ref{tab:ablation}, the sharpness witnesses, and all tree statistics in Section~\ref{sec:reduction} are verified in exact rational arithmetic by \path{elementary_9_16/src/verify_9_16.py}; external citations and historical exponents in Table~\ref{tab:history} were checked against primary sources; and the author takes full responsibility for its mathematical correctness.
 
 \section*{Data and code availability}
 The Lean~4 formalization and axiom audit (\path{elementary_9_16/lean/}), the certificates \path{elem_9_16_pruned.json} and \path{elem_9_16_ablations.json}, their SHA-256 manifest, the certificate generator, the standalone standard-library verifier, and the empirical integer lemma audit are archived in \path{elementary_9_16/} at \url{https://github.com/batchatco/abc-exceptional-frontier}.
