@@ -2,12 +2,13 @@
 
 [![Verify Certificates](https://github.com/batchatco/abc-exceptional-frontier/actions/workflows/verify.yml/badge.svg)](https://github.com/batchatco/abc-exceptional-frontier/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24449077.svg)](https://doi.org/10.5281/zenodo.24449077)
+[![Elementary 9/16 DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24660984.svg)](https://doi.org/10.5281/zenodo.24660984)
 
 Unconditional **two-tier** improvements on the exceptional set $N_\lambda(X)$ and imbalanced exceptional set $N_{\mathrm{rel}}(\alpha,\lambda;X)$ in the $abc$ conjecture, reaching $9/16$ purely elementarily and $4224/7637 \approx 0.55310$ via curve lifting and large-coefficient diagonal surfaces uniformly through $\lambda = 1$, certified directly at fixed cutoff $d_0 = 6$ by 23 exact rational dual/Farkas proof trees with zero floating-point arithmetic.
 
 **Preprint (Zenodo):** Bradley Arthur Taylor, *A Two-Tier Frontier for the Exceptional Set in the $abc$ Conjecture via Curve Lifting and Large-Coefficient Diagonal Surfaces* (November 22, 2026), [DOI: 10.5281/zenodo.24449077](https://doi.org/10.5281/zenodo.24449077) ([local PDF](paper/main.pdf)).
 
-**Standalone Elementary $9/16$ Paper & End-to-End Lean 4 Proof (`elementary_9_16/`):** Bradley Arthur Taylor, *An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture* (November 29, 2026) — self-contained manuscript ([elementary_9_16/paper/main.pdf](elementary_9_16/paper/main.pdf)), **unconditional end-to-end Lean 4 (`v4.35.0` / Mathlib) formalization** (`elementary_9_16/lean/`, verified axiom-clean across all 28 declarations by `AxiomAudit.lean` with zero `sorry`, zero `native_decide`, and zero custom axioms), minimal 3-disjunction certificate (`elementary_9_16/certificates/elem_9_16_pruned.json`), certified 5-ablation suite (`elementary_9_16/certificates/elem_9_16_ablations.json`), and standalone zero-float verifier (`elementary_9_16/src/verify_9_16.py`).
+**Standalone Elementary $9/16$ Paper & End-to-End Lean 4 Proof (`elementary_9_16/`, Zenodo):** Bradley Arthur Taylor, *An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture* (November 29, 2026), [DOI: 10.5281/zenodo.24660984](https://doi.org/10.5281/zenodo.24660984) ([local PDF](elementary_9_16/paper/main.pdf)) — self-contained manuscript, **unconditional end-to-end Lean 4 (`v4.35.0` / Mathlib) formalization** (`elementary_9_16/lean/`, verified axiom-clean across all 28 declarations by `AxiomAudit.lean` with zero `sorry`, zero `native_decide`, and zero custom axioms), minimal 3-disjunction certificate (`elementary_9_16/certificates/elem_9_16_pruned.json`), certified 5-ablation suite (`elementary_9_16/certificates/elem_9_16_ablations.json`), and standalone zero-float verifier (`elementary_9_16/src/verify_9_16.py`).
 
 ## Overview
 

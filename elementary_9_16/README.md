@@ -1,10 +1,14 @@
 # Standalone Elementary $9/16$ Package (`elementary_9_16/`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24660984.svg)](https://doi.org/10.5281/zenodo.24660984)
+
 Self-contained manuscript, **end-to-end Lean 4 (`v4.35.0` / Mathlib) formalization**, minimal 3-disjunction exact rational dual proof certificate, independently verified ablation suite, Python 3 standard-library zero-float verifier, and empirical integer lemma audit for the purely elementary $9/16$ bound on the $abc$ exceptional set:
 
 $$
 N_\lambda(X) \le N_1(X) \ll_\varepsilon X^{9/16 + \varepsilon} \qquad (0 < \lambda \le 1,\; 9/16 = 0.5625).
 $$
+
+**Preprint (Zenodo):** Bradley Arthur Taylor, *An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture* (November 29, 2026), [DOI: 10.5281/zenodo.24660984](https://doi.org/10.5281/zenodo.24660984) ([local PDF](paper/main.pdf)).
 
 At $\lambda = 1$, this improves R. Zhang's $7/12$ bound by $1/48 \approx 0.02083$; for fixed $\lambda < 1$, it improves the $3/5$ bound of Bernert, Browning, Lichtman, and Teräväinen by $3/80 = 0.0375$ while holding uniformly up to $\lambda = 1$.
 
@@ -91,4 +95,17 @@ make -C elementary_9_16/paper clean
 ### 4. Regenerate the 3-disjunction certificate and ablation suite from scratch (optional)
 ```bash
 python3 elementary_9_16/src/generate_9_16_pruned.py
+```
+
+## Citation
+
+```bibtex
+@misc{Taylor2026Elem916,
+  author       = {Bradley Arthur Taylor},
+  title        = {An elementary $9/16$ bound for the exceptional set in the $abc$ conjecture},
+  year         = {2026},
+  howpublished = {\url{https://doi.org/10.5281/zenodo.24660984}},
+  doi          = {10.5281/zenodo.24660984},
+  note         = {Preprint, November 2026}
+}
 ```
