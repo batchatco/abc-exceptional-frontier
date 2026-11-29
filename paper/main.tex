@@ -93,7 +93,7 @@ Browning, Lichtman, and Ter\"av\"ainen—later joined by Bernert~\cite{BLTv1_202
   N_\lambda(X) \ll_\eps X^{\frac{23\lambda+3}{40}+\eps} \quad (0 < \lambda \le 2), \qquad
   N_\lambda(X) \ll_{\eps,\lambda} X^{3/5+\eps} \quad (0 < \lambda < 1).
 \]
-Subsequent 2026 preprints pushed below $3/5$, with H.~Li~\cite{HongminLi2026} obtaining $59969/100033 \approx 0.59949$ and C.~Zeng~\cite{Zeng2026} obtaining $11680007/20000012 \approx 0.58400$.
+Subsequent 2026 preprints pushed below $3/5$, with H.~Li~\cite{HongminLi2026} obtaining $59969/100033 \approx 0.59949$, R.~Zhang~\cite{Zhang2026} obtaining $7/12 \approx 0.58333$, and C.~Zeng~\cite{Zeng2026} obtaining $11680007/20000012 \approx 0.58400$.
 
 \subsection{Statement of main theorems}
 
@@ -109,7 +109,7 @@ All upper bounds below are established on the dyadic-$c$ shell
 and transferred to $N_{\mathrm{rel}}(\alpha,\lambda;X)$ and $N_\lambda(X)$ by dyadic summation (Proposition~\ref{prop:dyadic}). We separate our theorems cleanly into two independently verified tiers at fixed cutoff $d_0 = 6$:
 \begin{itemize}[itemsep=2pt]
 \item \textbf{Tier~1 (Purely elementary):} Uses zero Bombieri--Pila or Salberger determinant-method inputs—only elementary Fourier moments (\textsf{L442}, single-block \textsf{Hua}), 2D lattice reduction (\textsf{GoN}, \textsf{stCL}, \textsf{diffCL}), prime-indexed and modular cofactor collisions (\textsf{coll}$_p$, \textsf{qcoll}, \textsf{st-qcoll}, \textsf{modcoll}, \textsf{modcoll}$_3$), and elementary Minkowski--B\'ezout counting (\textsf{cop\_elem}).
-\item \textbf{Tier~2 (Full determinant-method frontier):} Adjoins two determinant-method inputs built on Salberger~\cite{Salberger2023}: single-modulus Coppersmith curve lifting via a Jonqui\`eres $\Q$-automorphism (\textsf{cbp1}, using~\cite[Theorem~1.2]{Salberger2023}) and a Brill--Gordan large-coefficient diagonal-surface fourth-moment bound (\textsf{salb\_f}, using~\cite[Theorem~3.16, Theorem~6.3, Corollary~6.5, and Theorem~9.4(b)]{Salberger2023} plus~\cite{ColliotThelene2002}).
+\item \textbf{Tier~2 (Full determinant-method frontier):} Adjoins two determinant-method inputs built on Salberger~\cite{Salberger2023}: single-modulus Coppersmith curve lifting via a Jonqui\`eres $\Q$-automorphism (\textsf{cbp1}, using~\cite[Theorem~1.2]{Salberger2023}) and a Brill--Gordan large-coefficient diagonal-surface fourth-moment bound (\textsf{salb\_f}, using~\cite[Theorem~3.16, Theorem~6.3, Corollary~6.5, and Theorem~9.4(b)]{Salberger2023} and~\cite{ColliotThelene2002}; cf.\ Walsh~\cite[Theorem~1.3]{Walsh2015} and~\cite{CCDN2020} for coefficient-sensitive hypersurface bounds).
 \end{itemize}
 
 \begin{theorem}[Unrestricted $abc$ exceptional set]\label{thm:unrestricted}
@@ -117,19 +117,20 @@ For every $\eps > 0$ and uniformly for all $0 < \lambda \le 1$:
 \begin{enumerate}[label=(\roman*)]
 \item \emph{Tier~1 (purely elementary, zero determinant method):}
 \begin{equation}\label{eq:main_9_16}
-  N^*(1,\lambda;X) \ll_\eps X^{9/16 + \eps} \qquad\text{and}\qquad N_\lambda(X) \ll_\eps X^{9/16 + \eps} \qquad (9/16 = 0.5625).
+  N^*(1,\lambda;X) \ll_\eps X^{9/16 + \eps} \qquad\text{and}\qquad N_\lambda(X) \ll_\eps X^{9/16 + \eps} \qquad (9/16 = 0.5625),
 \end{equation}
+improving~\cite{Zhang2026} ($7/12$) by $1/48 \approx 0.02083$,~\cite{Zeng2026} ($\approx 0.58400$) by $0.02150$, and~\cite[Theorem~1.3]{BLT2026} ($3/5$) by $3/80 = 0.0375$ uniformly through $\lambda = 1$.
 \item \emph{Tier~2 (full \textsf{cbp1} + \textsf{salb\_f} frontier):}
 \begin{equation}\label{eq:main_full}
   N^*(1,\lambda;X) \ll_\eps X^{4224/7637 + \eps} \qquad\text{and}\qquad N_\lambda(X) \ll_\eps X^{4224/7637 + \eps},
 \end{equation}
-where $4224/7637 = 0.5530967\ldots$ improves~\eqref{eq:main_9_16} by $0.00940$, improves~\cite{Zeng2026} ($\approx 0.58400$) by $0.03090$, and improves the fixed-$\lambda$ bound $3/5$ of~\cite[Theorem~1.3]{BLT2026} by $0.04690$ while holding uniformly through $\lambda = 1$.
+where $4224/7637 = 0.5530967\ldots$ improves~\eqref{eq:main_9_16} by $0.00940$, improves~\cite{Zhang2026} ($7/12 \approx 0.58333$) by $0.03024$ and~\cite{Zeng2026} ($\approx 0.58400$) by $0.03090$, and improves the fixed-$\lambda$ bound $3/5$ of~\cite[Theorem~1.3]{BLT2026} by $0.04690$ while holding uniformly through $\lambda = 1$.
 \end{enumerate}
 \end{theorem}
 
 \begin{table}[ht]
 \centering
-\caption{Progress on the unrestricted $abc$ exceptional set $N_\lambda(X) \ll X^{\delta+\eps}$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de~Bruijn, Zeng, and Theorem~\ref{thm:unrestricted}).}
+\caption{Progress on the unrestricted $abc$ exceptional set $N_\lambda(X) \ll X^{\delta+\eps}$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de~Bruijn, Zhang, Zeng, and Theorem~\ref{thm:unrestricted}).}
 \label{tab:history}
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
@@ -144,6 +145,7 @@ Bernert (2025)~\cite{Bernert2025} & Streamlined BLT (sketched $8/13$) & $8/13$ &
 BBLT v2 (2026, Thm.~1.3)~\cite{BLT2026} & Full BBLT MILP (fixed $\lambda < 1$) & $3/5$ & $0.60000$ \\
 H.~Li (2026)~\cite{HongminLi2026} & Two-letter collision + Farkas (preprint) & $59969/100033$ & $0.59949$ \\
 C.~Zeng (Nov 2026)~\cite{Zeng2026} & Modulus locking (preprint) & $11680007/20000012$ & $0.58400$ \\
+R.~Zhang (Oct 2026)~\cite{Zhang2026} & Primitive-ratio cut + Farkas (preprint) & $7/12$ & $0.58333$ \\
 \midrule
 \textbf{Theorem~\ref{thm:unrestricted}(i) (Tier~1 Elem)} & \textbf{Purely elementary ($d_0=6$, zero curves)} & $\mathbf{9/16}$ & $\mathbf{0.56250}$ \\
 \textbf{Theorem~\ref{thm:unrestricted}(ii) (Tier~2 Full)} & \textbf{Tier~1 + \textsf{cbp1} + large-coeff.\ \textsf{salb\_f}} & $\mathbf{4224/7637}$ & $\mathbf{0.55310}$ \\
@@ -502,9 +504,9 @@ where $H_{123} := \frac{1}{2}\min(2 u_2, q) + \frac{1}{2}\min\bigl(q,\; 2 u_1 + 
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-As in Theorem~\ref{thm:qcoll}, either $D \le g + O(\eta)$ or $N_{\mathrm{cell}}^2 \ll X^{g + \eta} E$, where $E$ is at most $O_\eta(X^\eta)$ times $\sum_Q \#\{(k_1,k_2) \in \mathcal{N}_k^2 : k_1 \equiv k_2 \pmod Q\}$. For a fixed $Q \asymp X^q$ ($O(X^{m_q+\eta})$ choices), every $k \in \mathcal{N}_k$ is coprime to $Q$. Write $k = \kappa \prod_{\nu=1}^t s_\nu^{h_\nu}$ ($t \in \{1,2,3\}$) where $s_\nu = u_{h_\nu}(k) \in \mathcal{S}_\nu \subseteq [U_\nu, 2 U_\nu)$ ($U_\nu = X^{u_\nu}$) are coprime to $Q$, and $\kappa$ ranges over a cofactor set $\mathcal{K}$ of size $|\mathcal{K}| \ll X^{k_V - \sum_{\nu=1}^t u_\nu + \eta}$. By Cauchy--Schwarz over $\kappa \in \mathcal{K}$,
+As in Theorem~\ref{thm:qcoll}, either $D \le g + O(\eta)$ or $N_{\mathrm{cell}}^2 \ll X^{g + \eta} E$, where—since every collision pair sharing $(r_i, j)$ satisfies $Q \mid r_i$ and hence $\gcd(k_1 k_2, Q) = 1$—$E$ is at most $O_\eta(X^\eta)$ times $\sum_Q \#\{(k_1,k_2) \in \mathcal{N}_k^2 : \gcd(k_1 k_2, Q) = 1,\; k_1 \equiv k_2 \pmod Q\}$. Fix $Q \asymp X^q$ ($O(X^{m_q+\eta})$ choices) and set $\mathcal{N}_{k,Q} := \{k \in \mathcal{N}_k : \gcd(k, Q) = 1\}$. Every $k \in \mathcal{N}_{k,Q}$ factors as $k = \kappa \prod_{\nu=1}^t s_\nu^{h_\nu}$ ($t \in \{1,2,3\}$) where $s_\nu = u_{h_\nu}(k) \in \mathcal{S}_\nu \subseteq [U_\nu, 2 U_\nu)$ ($U_\nu = X^{u_\nu}$) are coprime to $Q$, and $\kappa$ ranges over a cofactor set $\mathcal{K}$ of size $|\mathcal{K}| \ll X^{k_V - \sum_{\nu=1}^t u_\nu + \eta}$. By Cauchy--Schwarz over $\kappa \in \mathcal{K}$,
 \[
-  \#\{(k_1,k_2) \in \mathcal{N}_k^2 : k_1 \equiv k_2 \pmod Q\}
+  \#\{(k_1,k_2) \in \mathcal{N}_{k,Q}^2 : k_1 \equiv k_2 \pmod Q\}
   \le |\mathcal{K}|^2 \sum_{x \in (\Z/Q\Z)^\times} R(x)^2,
 \]
 where $R(x) := \#\{(s_1,\dots,s_t) \in \prod \mathcal{S}_\nu : \prod s_\nu^{h_\nu} \equiv x \pmod Q\}$.
@@ -567,9 +569,9 @@ Fix an integer $m = m(p, \eta) \ge 2$ large enough that $\frac{p(p(2m+1)+3)}{2(p
 \[
   \ell := \min\!\left(u_x,\; \frac{q_j + q_k - \sigma_j}{p + \eta/2}\right) - \eta.
 \]
-(If $\ell \le 0$—which occurs only when $u_x \le \eta$ or $q_j + q_k - \sigma_j \le (p + \eta/2)\eta$—freezing $x$ directly costs $O(X^{u_x})$ and determines $s \in [1, S_0]$ uniquely modulo $Z_k > S_0$, giving $D \le f + u_x + O(\eta)$ and establishing~\eqref{eq:cop_b1} or~\eqref{eq:cop_b2} trivially; assume therefore $\ell > 0$.) Cover $x \in [X^{u_x}, C_{d_0} X^{u_x}]$ by $O(1 + X^{u_x - \ell})$ short intervals $x = x_0 + u$ with $|u| \le L_x := X^\ell$. For each center $x_0$, define the monic polynomial $h(u) \in \Z[u]$ of degree $p$ satisfying $h(u) \equiv \pm Y_j^{-1} r_i (x_0 + u)^p \pmod{Z_k}$, so every solution $(s, u) \in [1, S_0] \times [-L_x, L_x]$ satisfies $s - h(u) \equiv 0 \pmod{Z_k}$.
+(If $\ell \le 0$—which occurs only when $u_x \le \eta$ or $q_j + q_k - \sigma_j \le (p + \eta/2)\eta$—freezing $x$ directly costs $O(X^{u_x})$ and determines $s \in [1, S_0]$ uniquely modulo $Z_k > S_0$, giving $D \le f + u_x + O(\eta)$ and establishing~\eqref{eq:cop_b1} or~\eqref{eq:cop_b2} trivially; assume therefore $\ell > 0$.) Cover $x \in [X^{u_x}, C_{d_0} X^{u_x}]$ by $O(1 + X^{u_x - \ell})$ short intervals $x = x_0 + u$ with $|u| \le L_x := X^\ell$. For each center $x_0$, choose an integral polynomial lift $h(u) \in \Z[u]$ of degree at most $p$ satisfying $h(u) \equiv \pm Y_j^{-1} r_i (x_0 + u)^p \pmod{Z_k}$, so every solution $(s, u) \in [1, S_0] \times [-L_x, L_x]$ satisfies $s - h(u) \equiv 0 \pmod{Z_k}$.
 
-Following Coppersmith~\cite{Coppersmith1997}, let $\Omega_m := \{(a,b) \in \Z_{\ge 0}^2 : p a + b \le p m\}$ and form the shift polynomials $g_{a,b}(s, u) := Z_k^{m-a} (s - h(u))^a u^b$ for $(a,b) \in \Omega_m$, all divisible by $Z_k^m$ at every solution $(s, u)$. Ordering $\Omega_m$ by $(a, b)$ lexicographically makes the coefficient matrix of $\{g_{a,b}(S_0 s, L_x u)\}$ lower triangular with diagonal entries $Z_k^{m-a} S_0^a L_x^b$. A direct summation gives
+Following Coppersmith~\cite{Coppersmith1997}, let $\Omega_m := \{(a,b) \in \Z_{\ge 0}^2 : p a + b \le p m\}$ and form the shift polynomials $g_{a,b}(s, u) := Z_k^{m-a} (s - h(u))^a u^b$ for $(a,b) \in \Omega_m$, all divisible by $Z_k^m$ at every solution $(s, u)$. Because $s - h(u)$ is monic in $s$ and $\deg h \le p$, ordering $\Omega_m$ by $(a, b)$ lexicographically makes the coefficient matrix of $\{g_{a,b}(S_0 s, L_x u)\}$ lower triangular with diagonal entries $Z_k^{m-a} S_0^a L_x^b$. A direct summation gives
 \[
   \sum_{(a,b) \in \Omega_m} a = \frac{m(m+1)}{6}\bigl(p(m-1) + 3\bigr), \qquad
   \sum_{(a,b) \in \Omega_m} b = \frac{p m(m+1)}{12}\bigl(p(2m+1) + 3\bigr),
@@ -637,7 +639,7 @@ Applying Salberger~\cite[Theorem~1.2]{Salberger2023} ($r=1$) to $C_2$ in box $(1
 
 \subsection{Brill--Gordan upgrade of Salberger's determinant method and \textsf{salb\_f}}
 
-We next upgrade Salberger's diagonal-surface fourth-moment estimate~\cite[Corollary~6.5]{Salberger2023} so that large cofactor coefficients $r_j$ explicitly \emph{decrease} the point count via $T_{\mathrm{coeff}}$, feeding directly into the empirical $L^4$ saving $F_i$ for $d \in \{4, 5, 6\}$.
+We next upgrade Salberger's diagonal-surface fourth-moment estimate~\cite[Corollary~6.5]{Salberger2023} so that large cofactor coefficients $r_j$ explicitly \emph{decrease} the point count via $T_{\mathrm{coeff}}$, feeding directly into the empirical $L^4$ saving $F_i$ for $d \in \{4, 5, 6\}$. On general hypersurfaces in $\PP^3$, the isolated-point saving $H_{\max}^{-1/(d\sqrt{d})}$ matches Walsh's coefficient-sensitive determinant bound~\cite[Theorem~1.3]{Walsh2015} (see also Castryck--Cluckers--Dittmann--Nguyen~\cite{CCDN2020}); here we thread the same determinant factor directly through Salberger's curve-covering decomposition~\cite[Theorem~3.16]{Salberger2023} so as to simultaneously save $H_{\max}^{-1/(2d\sqrt{d})}$ in the count of residual curves of degree $\ge d - 1$ after excising the $3d^2$ lines on $X$.
 
 \begin{lemma}[Brill--Gordan coefficient divisibility for diagonal surfaces]\label{lem:brill_gordan}
 Let $F(\mathbf{x}) = a_0 x_0^d + a_1 x_1^d + a_2 x_2^d + a_3 x_3^d \in \Z[x_0,x_1,x_2,x_3]$ be a primitive diagonal form of degree $d \ge 4$ with $a_0 a_1 a_2 a_3 \neq 0$, ordered so that $|a_0| = \max_{0 \le j \le 3} |a_j| =: H_{\max}$. Let $k \ge d$, $M_k := \binom{k+3}{3}$, $M_{k-d} := \binom{k-d+3}{3}$, and $s := M_k - M_{k-d}$. Let $\mathcal{I}$ be the set of $s$ degree-$k$ monomials not divisible by $x_0^d$. Then for any $s$ integral points $\boldsymbol{\xi}_1,\dots,\boldsymbol{\xi}_s \in \Z^4$ on $X = V(F)$, the integer determinant $\Delta := \det\bigl(m(\boldsymbol{\xi}_l)\bigr)_{m \in \mathcal{I},\, 1 \le l \le s}$ is divisible by $a_0^{M_{k-d}}$. Consequently, in Salberger's determinant method~\cite[Lemma~1.11, Main Lemma~3.2, and Theorem~3.16]{Salberger2023} on a box $B_0 = \cdots = B_3 = B'$ with $H_{\max} = O_d((B')^{3d})$, the quantity $V / T^{1/d} = (B')^3$ may be replaced by
@@ -810,12 +812,12 @@ Certificate file & Tier & $(\alpha,\lambda)$ & Bound $U$ & Branches & Hua & Dual
 
 Because our fixed-cutoff model embeds zero-tail points ($n_r = W_n = 0$) identically into every larger cutoff $d \ge 6$ (keeping the fixed multiplicity-$6$ threshold in $g_{\mathrm{ord}}$ for Theorem~\ref{thm:salb_f}), any exact rational primal witness with zero tail proves that the corresponding bound is the exact optimum of our relaxation for \emph{every} cutoff $d \ge 6$. All three headline bounds have canonical zero-tail primal witnesses supported inside $\{1,2,3,4,5\}$:
 \begin{itemize}[itemsep=2pt]
-\item \emph{Tier~1 unrestricted bound $9/16$ ($\alpha = \lambda = 1$):}
+\item \emph{Tier~1 unrestricted bound $9/16$ ($\alpha = \lambda = 1$):} In the $S_3$-symmetric relaxation, exact sharpness of the inequality system is certified by the zero-tail primal witness
 \[
   (a_1, a_5) = \Bigl(\frac{1}{16}, \frac{3}{16}\Bigr), \qquad
   (b_1, b_4) = (c_1, c_4) = \Bigl(\frac{3}{16}, \frac{3}{16}\Bigr),
 \]
-with $a_V = 1/4$, $b_V = c_V = 3/8$, $A = B = C = 3/16$, $\sigma_a = 1$, $\sigma_b = \sigma_c = 15/16$, $D = 9/16$. Enforcing the dyadic shell constraints $\sigma_b = \sigma_c = 1$ under $S_2$ symmetry ($b_V \le c_V$) leaves the Tier~1 optimum unchanged at $9/16$, attained by the realizable small-prime-power witness $a_1 a_4^4 + b_1 b_5^5 = 2^e c_1 c_4^4$ with $(a_1,a_4) = (c_1,c_4) = (3/16,3/16)$, $(b_1,b_5) = (1/16,3/16)$, $c_r = 0$, $W_c = 1/16$, $\sigma_a = 15/16$, and $\sigma_b = \sigma_c = 1$.
+with $a_V = 1/4$, $b_V = c_V = 3/8$, $A = B = C = 3/16$, $\sigma_a = 1$, $\sigma_b = \sigma_c = 15/16$, and $D = 9/16$. (While $(\sigma_a,\sigma_b,\sigma_c) = (1, 15/16, 15/16)$ cannot come from asymptotic integers with $a + b = c$ because $X^1 > X^{15/16} + X^{15/16}$ for large $X$, enforcing the archimedean dyadic shell $\sigma_b = \sigma_c = 1$ under $S_2$ symmetry $b_V \le c_V$ leaves the Tier~1 optimum unchanged at $9/16$, attained by the archimedean-compatible witness $a_1 a_4^4 + b_1 b_5^5 = 2^e c_1 c_4^4$ with $(a_1,a_4) = (c_1,c_4) = (3/16,3/16)$, $(b_1,b_5) = (1/16,3/16)$, $c_r = 0$, $W_c = 1/16$, $\sigma_a = 15/16$, and $\sigma_b = \sigma_c = 1$.)
 \item \emph{Square-root imbalance threshold $263/522$ ($\alpha = 1/2$, $\lambda = 1$, both tiers):}
 \begin{gather*}
   (a_1,a_2,a_3,a_5) = \Bigl(\frac{5}{87}, \frac{2}{87}, \frac{2}{261}, \frac{13}{174}\Bigr), \\

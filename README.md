@@ -7,6 +7,8 @@ Unconditional **two-tier** improvements on the exceptional set $N_\lambda(X)$ an
 
 **Preprint (Zenodo):** Bradley Arthur Taylor, *A Two-Tier Frontier for the Exceptional Set in the $abc$ Conjecture via Curve Lifting and Large-Coefficient Diagonal Surfaces* (November 22, 2026), [DOI: 10.5281/zenodo.24449077](https://doi.org/10.5281/zenodo.24449077) ([local PDF](paper/main.pdf)).
 
+**Standalone Elementary $9/16$ Paper & End-to-End Lean 4 Proof (`elementary_9_16/`):** Bradley Arthur Taylor, *An Elementary $9/16$ Bound for the Exceptional Set in the $abc$ Conjecture* (November 28, 2026) — self-contained manuscript ([elementary_9_16/paper/main.pdf](elementary_9_16/paper/main.pdf)), **unconditional end-to-end Lean 4 (`v4.35.0` / Mathlib) formalization** (`elementary_9_16/lean/`, verified axiom-clean by `AxiomAudit.lean` with zero `sorry`, zero `native_decide`, and zero custom axioms), pruned 4-disjunction certificate (`elementary_9_16/certificates/elem_9_16_pruned.json`), and standalone zero-float verifier (`elementary_9_16/src/verify_9_16.py`).
+
 ## Overview
 
 For $0 \le \alpha \le 1$ and $0 < \lambda \le 1$, define
@@ -27,7 +29,7 @@ $$
 
 ## Headline Results
 
-### 1. Unrestricted $N_\lambda(X)$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de Bruijn, Zeng, and Theorem 1.1)
+### 1. Unrestricted $N_\lambda(X)$ ($0 < \lambda < 1$, and uniformly for $0 < \lambda \le 1$ in de Bruijn, Zhang, Zeng, and Theorem 1.1)
 
 | Bound / Reference | Analytic Inputs | Exact $\delta$ | Decimal | Certificate |
 | :--- | :--- | ---: | ---: | :--- |
@@ -38,6 +40,7 @@ $$
 | BBLT v2 (2026, Thm. 1.3) | Full BBLT MILP (fixed $\lambda < 1$) | $3/5$ | `0.60000` | — |
 | H. Li (2026, preprint) | Two-letter collision + Farkas | $59969/100033$ | `0.59949` | — |
 | C. Zeng (Nov 2026, preprint) | Modulus locking | $11680007/20000012$ | `0.58400` | — |
+| R. Zhang (Oct 2026, preprint) | Primitive-ratio cut + Farkas | $7/12$ | `0.58333` | — |
 | **Theorem 1.1(i) (Tier 1 Elem)** | **Purely elementary ($d_0 = 6$, zero curves)** | **$9/16$** | **`0.56250`** | `elem_unres_alpha1_lam1.json` |
 | **Theorem 1.1(ii) (Tier 2 Full)** | **Tier 1 + `cbp1` + large-coeff. `salb_f`** | **$4224/7637$** | **`0.55310`** | `full_unres_alpha1_lam1.json` |
 

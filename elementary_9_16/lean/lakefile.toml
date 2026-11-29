@@ -1,0 +1,20 @@
+name = "abc-elem-9-16"
+version = "0.1.0"
+keywords = ["math", "number-theory", "abc-conjecture", "exceptional-set"]
+defaultTargets = ["AbcElem916"]
+moreLeanArgs = ["-j", "1"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "AbcElem916"

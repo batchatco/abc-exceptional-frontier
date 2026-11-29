@@ -10,6 +10,17 @@ paper/*.log
 paper/*.out
 paper/*.synctex.gz
 paper/*.toc
+elementary_9_16/paper/*.aux
+elementary_9_16/paper/*.bbl
+elementary_9_16/paper/*.blg
+elementary_9_16/paper/*.fdb_latexmk
+elementary_9_16/paper/*.fls
+elementary_9_16/paper/*.log
+elementary_9_16/paper/*.out
+elementary_9_16/paper/*.synctex.gz
+elementary_9_16/paper/*.toc
+.lake/
+elementary_9_16/lean/.lake/
 \#*#
 .#*
 .DS_Store
